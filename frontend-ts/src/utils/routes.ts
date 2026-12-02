@@ -1,4 +1,4 @@
-// routes.js
+// routes.ts
 const API_V1_PATH = '/api/v1';
 
 export default {
@@ -8,9 +8,9 @@ export default {
   
   // Каналы
   channelsPath: `${API_V1_PATH}/channels`,
-  channelsPathWithID: (id) => `${API_V1_PATH}/channels/${id}`,
+  channelsPathWithID: (id: string) => `${API_V1_PATH}/channels/${id}`,
   
   // Сообщения
   messagesPath: `${API_V1_PATH}/messages`,
-  messagesPathWithID: (id) => `${API_V1_PATH}/messages/${id}`,
+  messagesPathWithID: (id: string) => `${API_V1_PATH}/messages/${id}`,
 };

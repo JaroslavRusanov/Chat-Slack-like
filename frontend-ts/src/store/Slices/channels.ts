@@ -1,6 +1,7 @@
-import { createSlice, createEntityAdapter, PayloadAction, EntityState } from '@reduxjs/toolkit'
+import { createSlice, createEntityAdapter } from '@reduxjs/toolkit'
+import type { PayloadAction, EntityState } from '@reduxjs/toolkit'
 import type { RootState } from '../index'
-import { Channel } from '../types'
+import type { Channel } from '../types'
 
 // Entity adapter с типом Channel
 const channelsAdapter = createEntityAdapter<Channel>()

@@ -1,6 +1,6 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import routes from '../utils/routes';
-import type { Message, Channel, UserCredentials } from './types';
+import type { Message, Channel, UserCredentials, AuthResponse, NewMessage } from './types';
 
 export const api = createApi({
   reducerPath: 'queryApi',
@@ -19,7 +19,7 @@ export const api = createApi({
 
   endpoints: (builder) => ({
     // auth
-    getAuthToken: builder.mutation<{ token: string }, UserCredentials>({
+    getAuthToken: builder.mutation<AuthResponse, UserCredentials>({
       query: (user) => ({
         url: routes.loginPath,
         method: 'POST',
@@ -27,7 +27,7 @@ export const api = createApi({
       }),
     }),
 
-    addNewUser: builder.mutation<void, UserCredentials>({
+    addNewUser: builder.mutation<AuthResponse, UserCredentials>({
       query: (newUser) => ({
         url: routes.signupPath,
         method: 'POST',
@@ -44,7 +44,7 @@ export const api = createApi({
       providesTags: ['Channels'],
     }),
 
-    addChannel: builder.mutation<Channel, Partial<Channel>>({
+    addChannel: builder.mutation<Channel, { name: string }>({
       query: (channel) => ({
         url: routes.channelsPath,
         method: 'POST',
@@ -53,7 +53,7 @@ export const api = createApi({
       invalidatesTags: ['Channels'],
     }),
 
-    editChannel: builder.mutation<Channel, { id: number; name: string }>({
+    editChannel: builder.mutation<Channel, { id: string; name: string }>({
       query: ({ id, ...patch }) => ({
         url: routes.channelsPathWithID(id),
         method: 'PATCH',
@@ -62,7 +62,7 @@ export const api = createApi({
       invalidatesTags: ['Channels'],
     }),
 
-    removeChannel: builder.mutation<void, number>({
+    removeChannel: builder.mutation<void, string>({
       query: (id) => ({
         url: routes.channelsPathWithID(id),
         method: 'DELETE',
@@ -79,7 +79,7 @@ export const api = createApi({
       providesTags: ['Message'],
     }),
 
-    addMessage: builder.mutation<Message, Partial<Message>>({
+    addMessage: builder.mutation<Message, NewMessage>({
       query: (message) => ({
         url: routes.messagesPath,
         method: 'POST',
@@ -88,7 +88,7 @@ export const api = createApi({
       invalidatesTags: ['Message'],
     }),
 
-    removeMessage: builder.mutation<void, number>({
+    removeMessage: builder.mutation<void, string>({
       query: (id) => ({
         url: routes.messagesPathWithID(id),
         method: 'DELETE',

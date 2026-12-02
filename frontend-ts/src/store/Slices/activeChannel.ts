@@ -1,8 +1,5 @@
-import {
-  createSlice,
-  createEntityAdapter,
-  PayloadAction,
-} from '@reduxjs/toolkit'
+import { createSlice, createEntityAdapter } from '@reduxjs/toolkit'
+import type { PayloadAction } from '@reduxjs/toolkit'
 
 import defaultChannel from '../../utils/defaultChannel'
 import type { RootState } from '../index'
@@ -11,7 +8,7 @@ import type { Channel } from '../types'
 const activeChannelsAdapter = createEntityAdapter<Channel>()
 
 const initialState = activeChannelsAdapter.getInitialState({
-  activeChannel: defaultChannel as Channel,
+  activeChannel: defaultChannel,
 })
 
 const activeChannelsSlice = createSlice({

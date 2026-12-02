@@ -1,6 +1,11 @@
-export type UserCredentials = {
+export interface UserCredentials {
   username: string
   password: string
+}
+
+export interface AuthResponse {
+  token: string
+  username: string
 }
 
 export interface TokenState {
@@ -15,8 +20,9 @@ export interface Channel {
 
 export interface Message {
   id: string
-  text: string
-  channelId: string
-  token: string
-  timestamp: string
+  body: string
+  channelID: string
+  username: string
 }
+
+export type NewMessage = Pick<Message, 'body' | 'channelID' | 'username'>
