@@ -5,10 +5,10 @@ import {
   Link,
 } from 'react-router-dom';
 import { useEffect } from 'react';
-import { useDispatch } from 'react-redux';
 import { ToastContainer, Bounce } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import socket from './utils/socket';
+import { useAppDispatch } from './store/hooks';
 import AuthProvider from './auth/AuthProvider';
 import AuthButton from './auth/AuthButton';
 import PrivateRoute from './auth/PrivateRoute';
@@ -20,23 +20,24 @@ import './locales/i18n';
 import { addMessage } from './store/Slices/messages';
 import { addChannel, removeChannel, updateChannel } from './store/Slices/channels';
 import { setActiveChannel } from './store/Slices/activeChannel';
+import type { Message, Channel, RemovedChannel } from './store/types';
 import defaultChannel from './utils/defaultChannel';
 
 const App = () => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
-    socket.on('newMessage', (payload) => {
+    socket.on('newMessage', (payload: Message) => {
       dispatch(addMessage(payload));
     });
-    socket.on('newChannel', (payload) => {
+    socket.on('newChannel', (payload: Channel) => {
       dispatch(addChannel(payload));
     });
-    socket.on('removeChannel', (payload) => {
+    socket.on('removeChannel', (payload: RemovedChannel) => {
       dispatch(removeChannel(payload.id));
       dispatch(setActiveChannel(defaultChannel));
     });
-    socket.on('renameChannel', (payload) => {
+    socket.on('renameChannel', (payload: Channel) => {
       dispatch(updateChannel({ id: payload.id, changes: { name: payload.name } }));
     });
 
