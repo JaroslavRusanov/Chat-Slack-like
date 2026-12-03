@@ -1,6 +1,7 @@
-  import { createSlice, createEntityAdapter, PayloadAction, EntityState } from '@reduxjs/toolkit'
+import { createSlice, createEntityAdapter } from '@reduxjs/toolkit'
+import type { PayloadAction, EntityState } from '@reduxjs/toolkit'
 import type { RootState } from '../index'
-import { Message } from '../types'
+import type { Message } from '../types'
 
 // Entity adapter с типом Message
 const messagesAdapter = createEntityAdapter<Message>()

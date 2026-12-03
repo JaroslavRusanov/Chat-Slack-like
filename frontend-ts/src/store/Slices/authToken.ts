@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 import type { RootState } from '../index'
-import { TokenState } from '../types'
+import type { TokenState } from '../types'
 
 const initialState: TokenState = {
   token: localStorage.getItem('token'),
