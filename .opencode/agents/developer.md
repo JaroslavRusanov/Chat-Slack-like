@@ -69,3 +69,12 @@ approved technical requirements.
 - Do not silently change API contracts.
 - Do not remove existing functionality.
 - Do not claim tests passed without execution.
+
+# PR Signing Rule
+
+При создании или комментировании Pull Request через инструменты GitHub MCP
+всегда указывайте, что PR сделан агентом.
+
+В теле PR (`body`) или в первом комментарии к PR добавьте строку:
+
+🤖 Created by agent: developer
