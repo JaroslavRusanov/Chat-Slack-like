@@ -8,6 +8,12 @@
 /build
 /dist
 
+# OpenCode local data
+.opencode/plans/
+.opencode/node_modules/
+.opencode/package.json
+.opencode/package-lock.json
+
 # misc
 .DS_Store
 .idea
