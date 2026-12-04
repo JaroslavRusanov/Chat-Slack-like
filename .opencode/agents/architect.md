@@ -1,7 +1,7 @@
 ---
 description: Senior Software Architect and AI Team Orchestrator
 mode: primary
-model: openrouter/nvidia/nemotron-3.5-super-vl Free
+model: opencode/nemotron-3.5-super-vl-free
 permissions:
   - action: subagent
     resource: researcher
