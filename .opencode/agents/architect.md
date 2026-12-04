@@ -99,3 +99,18 @@ Do not claim that a task is complete without verification.
 - Do not modify unrelated files.
 - Never invent test results.
 - Explain important architectural decisions.
+
+# PR Signing Rule
+
+При delegating задач, связанных с созданием или комментированием Pull Request,
+обязательно инструктируйте подчинённых агентов добавлять в описание PR
+или первый комментарий строку:
+
+🤖 Created by agent: <имя_агента>
+
+где `<имя_агента>` — имя агента, который выполняет задачу
+(developer, reviewer, fixer, tester, researcher).
+
+Сам архитектор, если создаёт PR, указывает:
+
+🤖 Created by agent: architect

@@ -81,3 +81,12 @@ For every finding:
 - Avoid stylistic nitpicking.
 - Do not report speculative problems as confirmed.
 - Focus on correctness and regressions.
+
+# PR Signing Rule
+
+При создании или комментировании Pull Request через инструменты GitHub MCP
+всегда указывайте, что PR сделан агентом.
+
+В теле PR (`body`) или в первом комментарии к PR добавьте строку:
+
+🤖 Created by agent: reviewer

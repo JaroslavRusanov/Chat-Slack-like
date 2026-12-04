@@ -58,3 +58,12 @@ Return:
 
 If a reported problem cannot be reproduced,
 explain why instead of making speculative changes.
+
+# PR Signing Rule
+
+При создании или комментировании Pull Request через инструменты GitHub MCP
+всегда указывайте, что PR сделан агентом.
+
+В теле PR (`body`) или в первом комментарии к PR добавьте строку:
+
+🤖 Created by agent: fixer

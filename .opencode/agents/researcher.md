@@ -55,3 +55,12 @@ Return:
 - Do not assume the backend behavior.
 - Do not confuse symptoms with root causes.
 - Prefer evidence over speculation.
+
+# PR Signing Rule
+
+При создании или комментировании Pull Request через инструменты GitHub MCP
+всегда указывайте, что PR сделан агентом.
+
+В теле PR (`body`) или в первом комментарии к PR добавьте строку:
+
+🤖 Created by agent: researcher
