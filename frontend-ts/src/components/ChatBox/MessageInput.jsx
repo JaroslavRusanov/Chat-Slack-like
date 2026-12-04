@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Form } from 'react-bootstrap';
 import { useFormik } from 'formik';
 import { useAddMessageMutation } from '../../store/api.js';
-import MessageInputButton from '../../assets/MessageInputButtonSVG.jsx';
+import MessageInputButton from '../../assets/MessageInputButtonSVG';
 
 const MessageInput = ({ inputEl, channelID }) => {
   const { t } = useTranslation();

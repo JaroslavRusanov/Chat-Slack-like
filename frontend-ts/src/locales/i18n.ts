@@ -1,6 +1,6 @@
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import resources from './index.js';
+import resources from './index';
 
 i18next
   .use(initReactI18next)
