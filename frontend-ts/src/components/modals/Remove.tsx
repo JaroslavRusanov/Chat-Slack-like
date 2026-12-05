@@ -1,34 +1,40 @@
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import { Modal, FormGroup } from 'react-bootstrap';
-import { useRemoveChannelMutation } from '../../store/api.js';
-import defaultChannel from '../../utils/defaultChannel.js';
+import { useRemoveChannelMutation } from '../../store/api';
+import defaultChannel from '../../utils/defaultChannel';
+import type { ModalProps } from './types';
 
 const Remove = ({
   modalType,
   closeModal,
   activeChannnelClick,
-}) => {
-  const currentChannelId = modalType.currentChannel.id;
+}: ModalProps) => {
   const [removeChannel] = useRemoveChannelMutation();
   const { t } = useTranslation();
+
+  if (!modalType.currentChannel) return null;
+
+  const currentChannelId = modalType.currentChannel.id;
 
   const handleDelete = async () => {
     try {
       const delChannel = await removeChannel(currentChannelId);
       activeChannnelClick(defaultChannel);
-      if (delChannel.error?.status === 401) {
+      if (delChannel.error && 'status' in delChannel.error && delChannel.error.status === 401) {
         toast.error(t('toastify.error.authErr'));
-      } else toast.success(t('toastify.success.channel.remove'));
+      } else {
+        toast.success(t('toastify.success.channel.remove'));
+      }
       closeModal();
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error(t('toastify.error.connectionErr'));
       throw err;
     }
   };
 
   return (
-    <Modal show="true" onHide={closeModal} centered>
+    <Modal show onHide={closeModal} centered>
       <Modal.Header closeButton>
         <Modal.Title>{t('modal.remove.title')}</Modal.Title>
       </Modal.Header>

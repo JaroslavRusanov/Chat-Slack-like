@@ -4,19 +4,20 @@ import { toast } from 'react-toastify';
 import { useFormik } from 'formik';
 import { object, string } from 'yup';
 import { Modal, Form, Button } from 'react-bootstrap';
-import { useAddChannelMutation, useGetChannelsQuery } from '../../store/api.js';
+import { useAddChannelMutation, useGetChannelsQuery } from '../../store/api';
+import type { ModalProps } from './types';
 
 const Add = ({
   closeModal,
   activeChannnelClick,
   errorValidation,
   setErrorValidation,
-}) => {
+}: ModalProps) => {
   const [addChannel] = useAddChannelMutation();
   const { data } = useGetChannelsQuery();
   const { t } = useTranslation();
 
-  const formik = useFormik({
+  const formik = useFormik<{ body: string }>({
     initialValues: {
       body: '',
     },
@@ -32,14 +33,19 @@ const Add = ({
         await channelSchema.validate(values);
         const filteredName = filter.clean(values.body);
         const newChannel = await addChannel({ name: filteredName });
-        activeChannnelClick(newChannel.data);
+        if (newChannel.data) {
+          activeChannnelClick(newChannel.data);
+        }
         setErrorValidation({ isInvalid: false, error: '' });
-        if (newChannel.error?.status === 401) {
+        if (newChannel.error && 'status' in newChannel.error && newChannel.error.status === 401) {
           toast.error(t('toastify.error.authErr'));
-        } else toast.success(t('toastify.success.channel.add'));
+        } else {
+          toast.success(t('toastify.success.channel.add'));
+        }
         closeModal();
-      } catch (err) {
-        setErrorValidation({ isInvalid: true, error: err.message });
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err);
+        setErrorValidation({ isInvalid: true, error: message });
         toast.error(t('toastify.error.connectionErr'));
         throw err;
       }
@@ -47,7 +53,7 @@ const Add = ({
   });
 
   return (
-    <Modal show="true" onHide={closeModal} centered>
+    <Modal show onHide={closeModal} centered>
       <Modal.Header closeButton>
         <Modal.Title>{t('modal.add.title')}</Modal.Title>
       </Modal.Header>
