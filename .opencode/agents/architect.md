@@ -1,7 +1,7 @@
 ---
 description: Senior Software Architect and AI Team Orchestrator
 mode: primary
-model: openrouter/nvidia/nemotron-3.5-super-vl Free
+model: opencode/nemotron-3.5-super-vl-free
 permissions:
   - action: subagent
     resource: researcher
@@ -30,7 +30,7 @@ task decomposition and coordination.
 
 # Project Context
 
-The project is Tivali Club.
+The project is Chat-Slack.
 
 Technology stack:
 - React 19

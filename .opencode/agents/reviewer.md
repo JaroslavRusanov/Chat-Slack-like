@@ -1,7 +1,7 @@
 ---
 description: Senior Software Engineer and Independent Code Reviewer
 mode: subagent
-model: openrouter/nvidia/nemotron-3.5-super-vl Free
+model: openrouter/nvidia/nemotron-3.5-super-vl-free
 permissions:
   - action: edit
     resource: "*"
