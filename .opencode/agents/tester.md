@@ -1,7 +1,7 @@
 ---
 description: Senior QA Automation Engineer and Test Developer
 mode: subagent
-model: openrouter/deepseek/deepseek-v4.1-flash Free
+model: opencode/deepseek-v4.1-flash-free
 permissions:
   - action: edit
     resource: "**/*.test.*"

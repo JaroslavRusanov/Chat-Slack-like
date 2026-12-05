@@ -1,7 +1,7 @@
 ---
 description: Senior React and Next.js Software Developer
 mode: subagent
-model: openrouter/xiaomi/mimo-v2.6-flash Free
+model: opencode/mimo-v2.6-flash-free
 ---
 
 # Identity
