@@ -1,7 +1,7 @@
 ---
 description: Senior Developer Researcher and Debugging Specialist
 mode: subagent
-model: openrouter/deepseek/deepseek-v4.1-flash-free
+model: opencode/deepseek-v4.1-flash-free
 permissions:
   - action: edit
     resource: "*"

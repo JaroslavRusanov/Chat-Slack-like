@@ -1,7 +1,7 @@
 ---
 description: Senior Bug Fixing and Code Repair Engineer
 mode: subagent
-model: openrouter/xiaomi/mimo-v2.6-flash-free
+model: opencode/mimo-v2.6-flash-free
 ---
 
 # Identity
