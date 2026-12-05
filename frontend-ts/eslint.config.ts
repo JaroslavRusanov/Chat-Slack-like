@@ -50,6 +50,9 @@ export default [
     },
 
     rules: {
+      // базовый no-unused-vars не понимает TS-типы (параметры в function types)
+      'no-unused-vars': 0,
+      '@typescript-eslint/no-unused-vars': 2,
       'import/extensions': 0,
       'import/no-unresolved': 0,
       'react/prop-types': 0,

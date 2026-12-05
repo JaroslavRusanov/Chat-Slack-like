@@ -1,11 +1,17 @@
 import { useRef, useMemo, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { Channel, Message } from '../../store/types';
 import Messages from './Messages';
 import MessageInput from './MessageInput';
 
-const ChatBox = ({ messages, activeChannel }) => {
+interface ChatBoxProps {
+  messages: Message[];
+  activeChannel: Channel;
+}
+
+const ChatBox = ({ messages, activeChannel }: ChatBoxProps) => {
   const { t } = useTranslation();
-  const inputEl = useRef(null);
+  const inputEl = useRef<HTMLInputElement>(null);
 
   const filteredMessages = useMemo(() => {
     return messages.filter((m) => m.channelID === activeChannel?.id);
