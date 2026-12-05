@@ -4,7 +4,8 @@ import { toast } from 'react-toastify';
 import { useFormik } from 'formik';
 import { object, string } from 'yup';
 import { Modal, Form, Button } from 'react-bootstrap';
-import { useEditChannelMutation, useGetChannelsQuery } from '../../store/api.js';
+import { useEditChannelMutation, useGetChannelsQuery } from '../../store/api';
+import type { ModalProps } from './types';
 
 const Rename = ({
   modalType,
@@ -12,19 +13,17 @@ const Rename = ({
   errorValidation,
   setErrorValidation,
   activeChannnelClick,
-}) => {
+}: ModalProps) => {
   const [editChannel] = useEditChannelMutation();
   const { data } = useGetChannelsQuery();
   const { t } = useTranslation();
 
-  const currentChannelId = modalType.currentChannel.id;
-
-  const formik = useFormik({
+  const formik = useFormik<{ body: string }>({
     initialValues: {
       body: '',
     },
     onSubmit: async (values) => {
-      const channelsNames = await Object.entries(data).map(([, { name }]) => name);
+      const channelsNames = await Object.entries(data ?? []).map(([, { name }]) => name);
       try {
         const channelSchema = object({
           body: string()
@@ -35,22 +34,31 @@ const Rename = ({
         await channelSchema.validate(values);
         const filteredName = filter.clean(values.body);
         const newName = await editChannel({ id: currentChannelId, name: filteredName });
-        activeChannnelClick(newName.data);
+        if (newName.data) {
+          activeChannnelClick(newName.data);
+        }
         setErrorValidation({ isInvalid: false, error: '' });
-        if (newName.error?.status === 401) {
+        if (newName.error && 'status' in newName.error && newName.error.status === 401) {
           toast.error(t('toastify.error.authErr'));
-        } else toast.success(t('toastify.success.channel.rename'));
+        } else {
+          toast.success(t('toastify.success.channel.rename'));
+        }
         closeModal();
-      } catch (err) {
-        setErrorValidation({ isInvalid: true, error: err.message });
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err);
+        setErrorValidation({ isInvalid: true, error: message });
         toast.error(t('toastify.error.connectionErr'));
         throw err;
       }
     },
   });
 
+  if (!modalType.currentChannel) return null;
+
+  const currentChannelId = modalType.currentChannel.id;
+
   return (
-    <Modal show="true" onHide={closeModal} centered>
+    <Modal show onHide={closeModal} centered>
       <Modal.Header closeButton>
         <Modal.Title>{t('modal.rename.title')}</Modal.Title>
       </Modal.Header>
