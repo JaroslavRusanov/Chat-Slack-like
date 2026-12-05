@@ -1,16 +1,23 @@
 import { Dropdown, ButtonGroup } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import cn from 'classnames';
+import type { Channel } from '../../store/types';
+import type { ModalType } from '../modals/types';
+
+interface ChannelsProps {
+  channels: Channel[];
+  activeChannel: Channel;
+  onChannelClick: (channel: Channel) => void;
+  onOpenModal: (type: ModalType, currentChannel?: Channel | null) => void;
+}
 
 const Channels = ({
   channels,
   activeChannel,
   onChannelClick,
   onOpenModal,
-}) => {
+}: ChannelsProps) => {
   const { t } = useTranslation();
-
-  console.log("Channels", channels)
 
   return (
     <ul

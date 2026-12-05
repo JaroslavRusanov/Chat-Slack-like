@@ -1,8 +1,14 @@
 import filter from 'leo-profanity';
 import { useEffect, useRef, useMemo } from 'react';
+import type { Channel, Message } from '../../store/types';
 
-const Messages = ({ messages, activeChannel }) => {
-  const scrollRef = useRef(null);
+interface MessagesProps {
+  messages: Message[];
+  activeChannel: Channel;
+}
+
+const Messages = ({ messages, activeChannel }: MessagesProps) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
   const activeChannelID = activeChannel?.id;
 
   const filteredMessages = useMemo(() => {

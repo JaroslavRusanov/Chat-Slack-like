@@ -1,10 +1,16 @@
+import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Form } from 'react-bootstrap';
 import { useFormik } from 'formik';
-import { useAddMessageMutation } from '../../store/api.js';
+import { useAddMessageMutation } from '../../store/api';
 import MessageInputButton from '../../assets/MessageInputButtonSVG';
 
-const MessageInput = ({ inputEl, channelID }) => {
+interface MessageInputProps {
+  inputEl: RefObject<HTMLInputElement | null>;
+  channelID: string | undefined;
+}
+
+const MessageInput = ({ inputEl, channelID }: MessageInputProps) => {
   const { t } = useTranslation();
   const [addMessage, { isLoading }] = useAddMessageMutation();
   const username = localStorage.getItem('userName');
@@ -12,16 +18,16 @@ const MessageInput = ({ inputEl, channelID }) => {
   const formik = useFormik({
     initialValues: { body: '' },
     onSubmit: async (values) => {
-      if (!values.body.trim()) return;
+      if (!channelID || !values.body.trim()) return;
       try {
         const newMessage = {
           body: values.body,
           channelID,
-          username,
+          username: username ?? '',
         };
         await addMessage(newMessage);
         formik.resetForm();
-      } catch (err) {
+      } catch (err: unknown) {
         console.error(err);
       }
     },
