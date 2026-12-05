@@ -1,20 +1,21 @@
 import { useState } from 'react';
-import { useSelector } from 'react-redux';
+import type { PropsWithChildren } from 'react';
+import { useAppSelector } from '../store/hooks';
 import { tokenSelector } from '../store/Slices/authToken';
 import AuthContext from './contexts';
 
-const AuthProvider = ({ children }) => {
-  const currentToken = useSelector(tokenSelector);
+const AuthProvider = ({ children }: PropsWithChildren) => {
+  const currentToken = useAppSelector(tokenSelector);
   const localStorageToken = localStorage.getItem('token');
 
-  const initLoggedIn = () => {
+  const initLoggedIn = (): boolean => {
     if (localStorageToken && localStorageToken === currentToken) {
       return true;
     }
     return false;
   };
 
-  const [loggedIn, setLoggedIn] = useState(initLoggedIn());
+  const [loggedIn, setLoggedIn] = useState<boolean>(initLoggedIn());
   const logIn = () => setLoggedIn(true);
   const logOut = () => {
     localStorage.removeItem('token');
