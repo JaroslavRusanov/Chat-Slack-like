@@ -4,35 +4,36 @@ import { useFormik } from 'formik';
 import { Form, Button } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
-import { useDispatch } from 'react-redux';
+import { useAppDispatch } from '../../store/hooks';
 import { useGetAuthTokenMutation } from '../../store/api';
 import { setToken } from '../../store/Slices/authToken';
+import type { AuthResponse, UserCredentials } from '../../store/types';
 import logo from '../../assets/login.jpeg';
 import useAuth from '../../auth/hook';
 
 const Login = () => {
   const navigate = useNavigate();
-  const [isInvalidAuth, setFailAuth] = useState(false);
+  const [isInvalidAuth, setFailAuth] = useState<boolean>(false);
   const { logIn } = useAuth();
   const [getToken] = useGetAuthTokenMutation();
   const { t } = useTranslation();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
-  const formik = useFormik({
+  const formik = useFormik<UserCredentials>({
     initialValues: {
       username: '',
       password: '',
     },
-    onSubmit: async (inputData) => {
+    onSubmit: async (inputData: UserCredentials) => {
       try {
-        const { data } = await getToken(inputData);
+        const data: AuthResponse = await getToken(inputData).unwrap();
         localStorage.setItem('token', data.token);
         localStorage.setItem('userName', data.username);
         dispatch(setToken(data.token));
         setFailAuth(false);
         logIn();
         navigate('/');
-      } catch (err) {
+      } catch (err: unknown) {
         setFailAuth(true);
         toast.error(t('toastify.error.connectionErr'));
         throw err;
@@ -57,7 +58,7 @@ const Login = () => {
                       id="username"
                       name="username"
                       autoComplete="username"
-                      required=""
+                      required
                       placeholder={t('loginPage.form.username')}
                       className="form-control"
                       onChange={formik.handleChange}
@@ -71,7 +72,7 @@ const Login = () => {
                       id="password"
                       name="password"
                       autoComplete="current-password"
-                      required=""
+                      required
                       placeholder={t('loginPage.form.password')}
                       type="password"
                       className="form-control"

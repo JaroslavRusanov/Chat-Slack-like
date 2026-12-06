@@ -1,20 +1,26 @@
 import { useState, useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { Spinner } from 'react-bootstrap';
 
 import useAuth from '../../auth/hook';
 import { activeChannelSelector, setActiveChannel } from '../../store/Slices/activeChannel';
 import { useGetChannelsQuery, useGetMessagesQuery } from '../../store/api';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import type { Channel } from '../../store/types';
 
 import Channels from '../../components/Channels/Channels';
 import ChatBox from '../../components/ChatBox/ChatBox';
 import ChannelButtonSVG from '../../assets/ChannelButtonSVG';
 import getModal from '../../components/modals';
+import type { ModalState, ModalType, ValidationState } from '../../components/modals/types';
+
+// auth guard: RTK Query error shape ({ status: 401, ... })
+const isUnauthorized = (err: unknown): boolean =>
+  typeof err === 'object' && err !== null && 'status' in err && err.status === 401;
 
 const Chat = () => {
-  const dispatch = useDispatch();
-  const activeChannel = useSelector(activeChannelSelector);
+  const dispatch = useAppDispatch();
+  const activeChannel = useAppSelector(activeChannelSelector);
   const { t } = useTranslation();
   const { logOut } = useAuth();
 
@@ -32,19 +38,19 @@ const Chat = () => {
 
   // auth guard
   useEffect(() => {
-    if (channelsError?.status === 401 || messagesError?.status === 401) {
+    if (isUnauthorized(channelsError) || isUnauthorized(messagesError)) {
       logOut();
     }
   }, [channelsError, messagesError, logOut]);
 
-  const [modalType, setModalType] = useState({ type: null, currentChannel: null });
-  const [errorValidation, setErrorValidation] = useState({ isInvalid: false, error: '' });
+  const [modalType, setModalType] = useState<ModalState>({ type: null, currentChannel: null });
+  const [errorValidation, setErrorValidation] = useState<ValidationState>({ isInvalid: false, error: '' });
 
-  const handleChannelClick = (channel) => {
+  const handleChannelClick = (channel: Channel) => {
     dispatch(setActiveChannel(channel));
   };
 
-  const handleModal = (type, currentChannel = null) => {
+  const handleModal = (type: ModalType, currentChannel: Channel | null = null) => {
     setModalType({ type, currentChannel });
   };
 
@@ -61,6 +67,8 @@ const Chat = () => {
       />
     );
   }
+
+  const ActiveModal = modalType.type ? getModal(modalType.type) : null;
 
   return (
     <div className="container h-100 my-4 overflow-hidden rounded shadow">
@@ -79,30 +87,27 @@ const Chat = () => {
           </div>
 
           <Channels
-            channels={channels || []}
-            activeChannel={activeChannel || {}}
+            channels={channels ?? []}
+            activeChannel={activeChannel}
             onChannelClick={handleChannelClick}
             onOpenModal={handleModal}
           />
         </div>
 
         <ChatBox
-          messages={messages || []}
-          activeChannel={activeChannel || {}}
+          messages={messages ?? []}
+          activeChannel={activeChannel}
         />
 
-        {modalType.type && (() => {
-          const Modal = getModal(modalType.type);
-          return (
-            <Modal
-              modalType={modalType}
-              closeModal={closeModal}
-              activeChannnelClick={handleChannelClick}
-              errorValidation={errorValidation}
-              setErrorValidation={setErrorValidation}
-            />
-          );
-        })()}
+        {ActiveModal && (
+          <ActiveModal
+            modalType={modalType}
+            closeModal={closeModal}
+            activeChannnelClick={handleChannelClick}
+            errorValidation={errorValidation}
+            setErrorValidation={setErrorValidation}
+          />
+        )}
       </div>
     </div>
   );
