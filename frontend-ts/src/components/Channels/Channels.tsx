@@ -66,7 +66,7 @@ const Channels = ({
               <Dropdown.Toggle
                 split
                 variant="none"
-                className={cn('btn', { 'btn-secondary': isActive })}
+                className={cn('flex-grow-0', 'text-start', 'btn', { 'btn-secondary': isActive })}
               >
                 <span className="visually-hidden">
                   {t('channels.manage')}

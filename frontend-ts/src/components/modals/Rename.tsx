@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import filter from 'leo-profanity';
+import filter from '../../utils/profanity';
 import { toast } from 'react-toastify';
 import { useFormik } from 'formik';
 import { object, string } from 'yup';

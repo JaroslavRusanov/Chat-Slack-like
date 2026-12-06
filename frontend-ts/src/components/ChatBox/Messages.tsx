@@ -1,4 +1,4 @@
-import filter from 'leo-profanity';
+import filter from '../../utils/profanity';
 import { useEffect, useRef, useMemo } from 'react';
 import type { Channel, Message } from '../../store/types';
 
