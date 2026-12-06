@@ -12,11 +12,12 @@
     "moduleResolution": "Bundler",
     "isolatedModules": true,
 
-    "allowJs": true,
-    "checkJs": false,
+    "allowJs": false,
 
-    "strict": false,
-    "noImplicitAny": false,
+    "strict": true,
+    "noImplicitAny": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
 
     "skipLibCheck": true
   },
