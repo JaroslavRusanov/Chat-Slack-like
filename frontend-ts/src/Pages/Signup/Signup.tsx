@@ -1,5 +1,4 @@
 import { useRef, useEffect } from 'react';
-import { useDispatch } from 'react-redux';
 import { Formik } from 'formik';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -10,30 +9,43 @@ import logo from '../../assets/avatar.jpg';
 import useAuth from '../../auth/hook';
 import { useAddNewUserMutation } from '../../store/api';
 import { setToken } from '../../store/Slices/authToken';
+import { useAppDispatch } from '../../store/hooks';
+import type { AuthResponse, UserCredentials } from '../../store/types';
+
+interface SignupValues extends UserCredentials {
+  confirmPassword: string;
+}
 
 const Signup = () => {
   const [addNewUser, { error }] = useAddNewUserMutation();
   const navigate = useNavigate();
   const { logIn } = useAuth();
-  const inputRef = useRef(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    inputRef.current.focus();
+    inputRef.current?.focus();
   }, [inputRef]);
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   const { t } = useTranslation();
 
-  const isErrStatus409 = (responseErr) => responseErr && responseErr.status === 409;
+  const isErrStatus409 = (responseErr: unknown): boolean =>
+    typeof responseErr === 'object'
+    && responseErr !== null
+    && 'status' in responseErr
+    && responseErr.status === 409;
 
-  const onHandleSubmit = async (values) => {
+  const onHandleSubmit = async (values: SignupValues) => {
     try {
-      const { data } = await addNewUser({ username: values.username, password: values.password });
+      const data: AuthResponse = await addNewUser({
+        username: values.username,
+        password: values.password,
+      }).unwrap();
       localStorage.setItem('token', data.token);
       localStorage.setItem('userName', data.username);
       dispatch(setToken(data.token));
       logIn();
       navigate('/');
-    } catch (err) {
+    } catch (err: unknown) {
       toast.error(t('toastify.error.authErr'));
       throw err;
     }
@@ -56,7 +68,7 @@ const Signup = () => {
   });
 
   return (
-    <Formik
+    <Formik<SignupValues>
       validationSchema={signupSchema}
       onSubmit={onHandleSubmit}
       initialValues={{ username: '', password: '', confirmPassword: '' }}
@@ -90,7 +102,7 @@ const Signup = () => {
                         ref={inputRef}
                         value={values.username}
                         onChange={handleChange}
-                        isInvalid={errors.username && touched.username}
+                        isInvalid={Boolean(errors.username && touched.username)}
                         onBlur={handleBlur}
                       />
                       <label className="form=label" htmlFor="newUsername">{t('signupPage.form.username')}</label>
@@ -106,7 +118,7 @@ const Signup = () => {
                         className="form-control"
                         value={values.password}
                         onChange={handleChange}
-                        isInvalid={errors.password && touched.password}
+                        isInvalid={Boolean(errors.password && touched.password)}
                         onBlur={handleBlur}
                       />
                       <label className="form-label" htmlFor="newPassword">{t('signupPage.form.password')}</label>
@@ -122,10 +134,10 @@ const Signup = () => {
                         className="form-control"
                         value={values.confirmPassword}
                         onChange={handleChange}
-                        isInvalid={
+                        isInvalid={Boolean(
                           isErrStatus409(error)
-                          || (errors.confirmPassword && touched.confirmPassword)
-                        }
+                          || (errors.confirmPassword && touched.confirmPassword),
+                        )}
                         onBlur={handleBlur}
                       />
                       <label className="form-label" htmlFor="newPasswordConfirmation">{t('signupPage.form.confirmPassword')}</label>
