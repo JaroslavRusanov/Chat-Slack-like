@@ -8,7 +8,13 @@ import App from './App';
 import { store } from './store/index';
 // import rollbarConfig from './utils/rollbarConfig.js';
 
-const root = ReactDOM.createRoot(document.getElementById('root'));
+const rootElement = document.getElementById('root');
+
+if (!rootElement) {
+  throw new Error('Root element #root not found');
+}
+
+const root = ReactDOM.createRoot(rootElement);
 root.render(
   <React.StrictMode>
     {/* <RollbarProvider config={rollbarConfig}> */}
