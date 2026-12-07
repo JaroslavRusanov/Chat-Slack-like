@@ -73,7 +73,7 @@ const Channels = ({
                 </span>
               </Dropdown.Toggle>
 
-              <Dropdown.Menu>
+              <Dropdown.Menu popperConfig={{ strategy: 'fixed' }}>
                 <Dropdown.Item onClick={() => onOpenModal('removing', channel)}>
                   {t('channels.removeButton')}
                 </Dropdown.Item>
