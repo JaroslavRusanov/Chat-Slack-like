@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import filter from '../../utils/profanity';
 import { toast } from 'react-toastify';
@@ -16,6 +17,11 @@ const Add = ({
   const [addChannel] = useAddChannelMutation();
   const { data } = useGetChannelsQuery();
   const { t } = useTranslation();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
 
   const formik = useFormik<{ body: string }>({
     initialValues: {
@@ -53,7 +59,7 @@ const Add = ({
   });
 
   return (
-    <Modal show onHide={closeModal} centered>
+    <Modal show onHide={closeModal} centered autoFocus={false}>
       <Modal.Header closeButton>
         <Modal.Title>{t('modal.add.title')}</Modal.Title>
       </Modal.Header>
@@ -61,6 +67,7 @@ const Add = ({
         <Modal.Body>
           <Form.Group>
             <Form.Control
+              ref={inputRef}
               id="addChannel"
               name="body"
               data-testid="input-body"
