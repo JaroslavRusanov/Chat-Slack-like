@@ -91,7 +91,7 @@ const Chat = () => {
   return (
     <div className="container h-100 my-4 overflow-hidden rounded shadow">
       <div className="row h-100 bg-white flex-md-row">
-        <div className="col-4 col-md-2 border-end px-0 bg-light d-flex flex-column">
+        <div className="col-4 col-md-2 border-end px-0 bg-light d-flex flex-column h-100">
           <div className="d-flex justify-content-between align-items-center p-4">
             <b>{t('chatPage.header')}</b>
             <button
