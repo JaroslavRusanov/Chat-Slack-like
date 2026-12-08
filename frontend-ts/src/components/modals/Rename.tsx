@@ -1,5 +1,6 @@
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import filter from 'leo-profanity';
+import filter from '../../utils/profanity';
 import { toast } from 'react-toastify';
 import { useFormik } from 'formik';
 import { object, string } from 'yup';
@@ -17,6 +18,11 @@ const Rename = ({
   const [editChannel] = useEditChannelMutation();
   const { data } = useGetChannelsQuery();
   const { t } = useTranslation();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
 
   const formik = useFormik<{ body: string }>({
     initialValues: {
@@ -58,7 +64,7 @@ const Rename = ({
   const currentChannelId = modalType.currentChannel.id;
 
   return (
-    <Modal show onHide={closeModal} centered>
+    <Modal show onHide={closeModal} centered autoFocus={false}>
       <Modal.Header closeButton>
         <Modal.Title>{t('modal.rename.title')}</Modal.Title>
       </Modal.Header>
@@ -66,6 +72,7 @@ const Rename = ({
         <Modal.Body>
           <Form.Group>
             <Form.Control
+              ref={inputRef}
               id="renameChannel"
               name="body"
               type="text"

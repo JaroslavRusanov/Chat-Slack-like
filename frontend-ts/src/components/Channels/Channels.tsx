@@ -66,14 +66,14 @@ const Channels = ({
               <Dropdown.Toggle
                 split
                 variant="none"
-                className={cn('btn', { 'btn-secondary': isActive })}
+                className={cn('flex-grow-0', 'text-start', 'btn', { 'btn-secondary': isActive })}
               >
                 <span className="visually-hidden">
                   {t('channels.manage')}
                 </span>
               </Dropdown.Toggle>
 
-              <Dropdown.Menu>
+              <Dropdown.Menu renderOnMount popperConfig={{ strategy: 'fixed' }}>
                 <Dropdown.Item onClick={() => onOpenModal('removing', channel)}>
                   {t('channels.removeButton')}
                 </Dropdown.Item>

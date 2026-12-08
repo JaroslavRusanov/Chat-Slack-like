@@ -4,6 +4,8 @@ import { Spinner } from 'react-bootstrap';
 
 import useAuth from '../../auth/hook';
 import { activeChannelSelector, setActiveChannel } from '../../store/Slices/activeChannel';
+import { channelsSelectors, setChannels } from '../../store/Slices/channels';
+import { messagesSelectors, setMessages } from '../../store/Slices/messages';
 import { useGetChannelsQuery, useGetMessagesQuery } from '../../store/api';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import type { Channel } from '../../store/types';
@@ -25,13 +27,13 @@ const Chat = () => {
   const { logOut } = useAuth();
 
   const {
-    data: channels,
+    data: channelsData,
     isLoading: channelsLoading,
     error: channelsError,
   } = useGetChannelsQuery();
 
   const {
-    data: messages,
+    data: messagesData,
     isLoading: messagesLoading,
     error: messagesError,
   } = useGetMessagesQuery();
@@ -42,6 +44,22 @@ const Chat = () => {
       logOut();
     }
   }, [channelsError, messagesError, logOut]);
+
+  // Слайсы — источник истины: сюда же приходят realtime-события из socket.
+  useEffect(() => {
+    if (channelsData) {
+      dispatch(setChannels(channelsData));
+    }
+  }, [channelsData, dispatch]);
+
+  useEffect(() => {
+    if (messagesData) {
+      dispatch(setMessages(messagesData));
+    }
+  }, [messagesData, dispatch]);
+
+  const channels = useAppSelector(channelsSelectors.selectAll);
+  const messages = useAppSelector(messagesSelectors.selectAll);
 
   const [modalType, setModalType] = useState<ModalState>({ type: null, currentChannel: null });
   const [errorValidation, setErrorValidation] = useState<ValidationState>({ isInvalid: false, error: '' });
@@ -73,7 +91,7 @@ const Chat = () => {
   return (
     <div className="container h-100 my-4 overflow-hidden rounded shadow">
       <div className="row h-100 bg-white flex-md-row">
-        <div className="col-4 col-md-2 border-end px-0 bg-light d-flex flex-column">
+        <div className="col-4 col-md-2 border-end px-0 bg-light d-flex flex-column h-100">
           <div className="d-flex justify-content-between align-items-center p-4">
             <b>{t('chatPage.header')}</b>
             <button
