@@ -32,7 +32,7 @@ const Login = () => {
         dispatch(setToken(data.token));
         setFailAuth(false);
         logIn();
-        navigate('/');
+        void navigate('/');
       } catch (err: unknown) {
         setFailAuth(true);
         toast.error(t('toastify.error.connectionErr'));

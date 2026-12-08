@@ -29,7 +29,7 @@ const Rename = ({
       body: '',
     },
     onSubmit: async (values) => {
-      const channelsNames = await Object.entries(data ?? []).map(([, { name }]) => name);
+      const channelsNames = Object.entries(data ?? []).map(([, { name }]) => name);
       try {
         const channelSchema = object({
           body: string()
