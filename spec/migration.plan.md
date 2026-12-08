@@ -378,10 +378,10 @@ export default useAuth
    npm run build
    ```
    На текущем baseline все три команды проходят за счёт `allowJs: true / checkJs: false / strict: false` — это **ложный зелёный** (см. 10.2). Фиксируем только как замер «до правок».
-3. Убедиться, что `frontend/` чист:
+3. Убедиться, что `frontend/` удалён из индекса и рабочего дерева:
    ```bash
-   git status --short frontend
-   git diff --stat frontend
+   git status --short frontend   # пусто после коммита удаления
+   test ! -e frontend && echo "frontend/ отсутствует в рабочем дереве"
    ```
 4. Убрать `tsbuildinfo` из-под контроля git:
    ```bash
@@ -401,7 +401,7 @@ export default useAuth
    Vite по умолчанию разрешает `.jsx` раньше `.tsx`; в репо одновременно лежат `App.tsx` (этап 8) и `.jsx`-остатки этапов 3–7, и без этого фикса возможны тихие регрессии, которые выглядят как «не работает, но без ошибок».
 7. Зафиксировать, что **`npx tsc --noEmit` в `frontend-ts` ничего не проверяет**, потому что `tsconfig.json` содержит `"files": []` и `references`. Использовать только `tsc -b` или `tsc -p tsconfig.app.json`.
 
-**Критерий:** `tsc -b`, lint и build проходят; `frontend/` не изменён; `tsbuildinfo` больше не отслеживается; шим JSX сохранён; `main.tsx` импортирует `./App` без расширения.
+**Критерий:** `tsc -b`, lint и build проходят; `frontend/` удалён из индекса и рабочего дерева; `tsbuildinfo` больше не отслеживается; шим JSX сохранён; `main.tsx` импортирует `./App` без расширения.
 
 ---
 
@@ -789,14 +789,12 @@ npm run build
 - переключение ru/en;
 - production-раздача из `frontend-ts/dist`.
 
-**Проверить, что `frontend/` не изменён:**
+**Проверить, что `frontend/` удалён из индекса и рабочего дерева:**
 
 ```bash
-git status --short frontend
-git diff --stat frontend
+git status --short frontend   # пусто после коммита удаления
+test ! -e frontend && echo "frontend/ отсутствует в рабочем дереве"
 ```
-
-Обе команды должны быть пустыми.
 
 ---
 
@@ -891,7 +889,7 @@ find src -name '*.js' -o -name '*.jsx'
 - [ ] `npm run dev` работает с backend на 5001.
 - [ ] `make build` и `make start` работают.
 - [ ] Ручной QA из этапа 10 пройден.
-- [ ] `git status --short frontend` и `git diff --stat frontend` пустые.
+- [ ] `frontend/` удалён из индекса и рабочего дерева (`git status --short frontend` пуст, `test ! -e frontend`).
 - [ ] `frontend-ts/README.md` описывает реальный проект, а не Vite-шаблон.
 - [ ] `*.tsbuildinfo` не отслеживаются git.
 - [ ] В `frontend-ts/package.json` объявлены `classnames`, `@eslint/js`, `@types/node` (см. раздел 3.0 — на текущем baseline они используются в коде или конфигах, но не объявлены).
@@ -1094,7 +1092,7 @@ $ git status --short
 
 ### 13.3. Что НЕ должно появиться в новой ветке
 
-- новые правки в `frontend/`;
+- каталог `frontend/` не восстановлен (удаление закоммичено);
 - новые `.js` / `.jsx` файлы в `frontend-ts/src`;
 - новые правки в `frontend-ts/.gitignore` помимо `*.tsbuildinfo`;
 - изменения версий в `eslint` / `@eslint/js` / `@types/node` сверх того, что сделано в `ea549f4` (см. 12.2 — это отдельная задача, не входит в миграцию).

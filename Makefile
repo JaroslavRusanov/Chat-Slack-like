@@ -11,7 +11,7 @@ backend:
 	@echo "Starting backend (chat-server) on port 5001..."
 	@npx start-server -s ./frontend-ts/dist &
 
-# Запуск frontend
+# Запуск frontend-ts (Vite)
 frontend:
 	@echo "Starting frontend (Vite) on port 5002..."
 	@cd frontend-ts && npm run dev &
