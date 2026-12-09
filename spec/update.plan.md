@@ -623,6 +623,15 @@ npm ls @hexlet/chat-server --depth=0
    - `npm run build`;
    - `npm audit --audit-level=high`.
 
+**Фактический результат (2026-12-09):** выполнены пункты 2–4, миграция на workspaces (пункт 1) отложена как отдельная задача.
+
+- `packageManager: npm@11.21.3` в корневом `package.json`; добавлен корневой скрипт `lint` (`npm run lint --prefix frontend-ts`), чтобы CI не зависел от структуры каталогов.
+- `renovate.json`: группировка minor/patch, мажоры — отдельными PR с `dependencyDashboardApproval`, авто-мерж патчей после зелёного CI, `lockFileMaintenance` по понедельникам, `allowedVersions` для заблокированных ESLint 10 и TypeScript 7. Конфиг проверен `renovate-config-validator` — OK.
+- `.github/workflows/ci.yml`: Node из `.nvmrc`, кэш npm по двум lockfile, `npm ci` (запускает `postinstall` → frontend `npm ci`), `lint`, `build`, два аудита с `--audit-level=high`. `hexlet-check.yml` не изменялся.
+- Проверка: те же команды прогнаны в изолированной копии рабочего дерева — `npm ci`, `npm run lint`, `npm run build`, оба аудита (0 vulnerabilities) проходят.
+
+**Отложено:** npm workspaces (единый lockfile, удаление `postinstall`) — требует проверки скриптов `build`/`start`, путей к `dist` и `hexlet-check`; делать отдельным PR.
+
 ---
 
 ## 6. Проверки после каждого этапа
@@ -828,7 +837,8 @@ Vite 8 переходит на Rolldown. Конфиг проекта миним�
 - [x] Этап 5. `Vite 8` + `@vitejs/plugin-react 6`
 - [x] Этап 6. Мажоры lint-инструментов
 - [x] Этап 7. Финальная проверка и чистая установка
-- [ ] Этап 8 (опционально). Архитектурные улучшения
+- [x] Этап 8. `packageManager`, Renovate, CI
+- [ ] Этап 8.1 (опционально). npm workspaces — отложено
 
 ---
 
