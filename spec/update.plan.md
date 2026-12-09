@@ -307,6 +307,8 @@ cd frontend-ts && npm run lint && npm run build
 - вход через `admin/admin` работает;
 - `make build && make start` работают.
 
+**Фактический результат (2026-12-09):** `npm install @hexlet/chat-server@^3.0.0` удалил 317 транзитивных пакетов; `npm audit` в корне — **0 vulnerabilities**. Override `ws` не потребовался. Smoke-тест на порту 5101: `POST /api/v1/login` → 200 с `token`/`username`, `GET /api/v1/channels` → `general`, `random`.
+
 **Коммит:** `chore(deps): upgrade @hexlet/chat-server to v3`
 
 **Откат:** `git revert <sha>` (возвращает и `package.json`, и lockfile).
@@ -766,7 +768,7 @@ Vite 8 переходит на Rolldown. Конфиг проекта миним�
 
 - [ ] Этап 0. Baseline и фиксация аудита
 - [x] Этап 1. Node.js 24 LTS и выравнивание типов
-- [ ] Этап 2. `@hexlet/chat-server 3.0.0`
+- [x] Этап 2. `@hexlet/chat-server 3.0.0`
 - [ ] Этап 3. Безопасные патчи и minor
 - [ ] Этап 4. `i18next 26` + `react-i18next 17`
 - [ ] Этап 5. `Vite 8` + `@vitejs/plugin-react 6`

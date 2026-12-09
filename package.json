@@ -15,7 +15,7 @@
     "node": ">=24"
   },
   "dependencies": {
-    "@hexlet/chat-server": "^2.0.4"
+    "@hexlet/chat-server": "^3.0.0"
   },
   "devDependencies": {
     "jiti": "^2.6.1"
