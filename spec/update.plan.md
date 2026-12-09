@@ -69,7 +69,7 @@
 
 | Файл | Содержимое | Проблема |
 |---|---|---|
-| `package.json` (корень) | `@hexlet/chat-server ^2.0.4`, `jiti ^2.6.1` | сервер 2.x тянет critical/high; `jiti` не используется |
+| `package.json` (корень) | `@hexlet/chat-server ^2.0.4`, `jiti ^2.6.1` | сервер 2.x тянет critical/high; `jiti` нужен ESLint для `eslint.config.ts`, но объявлен не в том пакете |
 | `frontend-ts/package.json` | React 19.2, Vite 7.3, ESLint 9.39, `@eslint/js ^10.0.1`, `@types/node ^26.6.6` | `@eslint/js` не соответствует ESLint; типы Node новее runtime |
 | `npm ci` фронтенда | через `postinstall` в корне (`cd frontend-ts && npm ci`) | два lockfile, хрупкая связка |
 
@@ -145,7 +145,7 @@ Production-only аудит фронтенда: `6 high, 2 moderate`. Из них
 | `globals` | 17.15.0 | 6 |
 | `@types/node` | 24.19.x | 1 |
 | `typescript` | 5.9.3 (7 — blocked) | hold |
-| `jiti` | удалён | 3 |
+| `jiti` | 2.7.0 в `frontend-ts` (перенесён) | 3 |
 
 ---
 
@@ -346,8 +346,10 @@ cd frontend-ts && npm run lint && npm run build
    npm install
    npm ls ws lodash lodash-es
    ```
-5. Удалить неиспользуемый `jiti` в корне:
+5. **Перенести `jiti` из корня во `frontend-ts`.** Он не «мусор»: ESLint 9 использует его для загрузки `eslint.config.ts`. Удаление из корня ломает `npm run lint` с ошибкой `The 'jiti' library is required for loading TypeScript configuration files`. Правильное место — пакет, где лежит конфиг:
    ```bash
+   cd frontend-ts
+   npm install -D jiti@^2.7.0
    cd ..
    npm uninstall jiti
    ```
@@ -372,8 +374,11 @@ cd frontend-ts && npm run lint && npm run build
 - `@eslint/js` = 9.39.5, `eslint` = 9.39.5;
 - `typescript` = 5.9.3;
 - `npm ls ws` → 8.23.1, `npm ls lodash lodash-es` → 4.18.1;
+- `jiti` 2.7.0 — в `frontend-ts`, в корне отсутствует;
 - lint и build проходят;
 - новых critical/high относительно ожидаемого остатка нет.
+
+**Фактический результат (2026-12-09):** `npm update` обновил 129 пакетов; `ws` поднят override'ом до 8.23.1, `lodash`/`lodash-es` — до 4.18.1. Итоговый аудит: корень — **0 vulnerabilities**, frontend `--omit=dev` — только `i18next` moderate, полный frontend — 8 (2 high, 6 moderate) из-за `eslint-plugin-functional@6` (закрывается на этапе 6). `jiti` перенесён в `frontend-ts`, после чего lint снова проходит.
 
 **Коммит:** `chore(deps): apply safe frontend updates`
 
@@ -676,7 +681,7 @@ npm view typescript version
 
 - [ ] `.nvmrc` = `24`, `engines.node` добавлен в оба `package.json`.
 - [ ] `@hexlet/chat-server` = 3.0.0.
-- [ ] `jiti` удалён из корня.
+- [ ] `jiti` перенесён из корня в `frontend-ts`.
 - [ ] `react-router-dom` ≥ 7.18.7, `vite` ≥ 7.3.8, `socket.io-client` ≥ 4.8.4.
 - [ ] `ws` = 8.23.1 через override, `lodash`/`lodash-es` = 4.18.1.
 - [ ] `i18next` ≥ 26.7.2, `react-i18next` ≥ 17.1.13.
@@ -769,7 +774,7 @@ Vite 8 переходит на Rolldown. Конфиг проекта миним�
 - [ ] Этап 0. Baseline и фиксация аудита
 - [x] Этап 1. Node.js 24 LTS и выравнивание типов
 - [x] Этап 2. `@hexlet/chat-server 3.0.0`
-- [ ] Этап 3. Безопасные патчи и minor
+- [x] Этап 3. Безопасные патчи и minor
 - [ ] Этап 4. `i18next 26` + `react-i18next 17`
 - [ ] Этап 5. `Vite 8` + `@vitejs/plugin-react 6`
 - [ ] Этап 6. Мажоры lint-инструментов
