@@ -415,6 +415,10 @@ cd frontend-ts && npm run lint && npm run build
 - локализация работает в обе стороны;
 - lint и build проходят.
 
+**Фактический результат (2026-12-09):** `i18next@26.7.2`, `react-i18next@17.1.13`. Runtime-smoke на Node (init → `t` → plural → `changeLanguage`) прошёл: `ru` → «Привет, Мир | 3 элемента», `en` → «Hello, World | 3 items». `npm audit --omit=dev` — **0 vulnerabilities**. Полный аудит — 7 (2 high, 5 moderate), всё ещё `eslint-plugin-functional@6` (этап 6). Lint и build проходят.
+
+**Примечание:** в текущем UI переключателя языка нет (`grep` по `changeLanguage`/`language` не находит использования). Поэтому проверка локализации выполнена на уровне библиотеки; добавление UI-переключателя — вне scope плана.
+
 **Коммит:** `chore(deps): upgrade i18next and react-i18next`
 
 **Откат:** `git revert <sha>`.
@@ -775,7 +779,7 @@ Vite 8 переходит на Rolldown. Конфиг проекта миним�
 - [x] Этап 1. Node.js 24 LTS и выравнивание типов
 - [x] Этап 2. `@hexlet/chat-server 3.0.0`
 - [x] Этап 3. Безопасные патчи и minor
-- [ ] Этап 4. `i18next 26` + `react-i18next 17`
+- [x] Этап 4. `i18next 26` + `react-i18next 17`
 - [ ] Этап 5. `Vite 8` + `@vitejs/plugin-react 6`
 - [ ] Этап 6. Мажоры lint-инструментов
 - [ ] Этап 7. Финальная проверка и чистая установка
