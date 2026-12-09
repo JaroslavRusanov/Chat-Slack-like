@@ -132,6 +132,7 @@ Production-only аудит фронтенда: `6 high, 2 moderate`. Из них
 | `socket.io-client` | 4.8.4 | 3 |
 | `lodash` / `lodash-es` | 4.18.1 (транзитивно через `formik`) | 3 |
 | `ws` | 8.23.1 (override) | 2/3 |
+| `deepmerge-ts` | 8.0.2 (override) | 6 |
 | `i18next` | 26.7.2 | 4 |
 | `react-i18next` | 17.1.13 | 4 |
 | `vite` | 8.4.2 | 5 |
@@ -474,6 +475,8 @@ cd frontend-ts && npm run lint && npm run build
 
 Почему: `eslint-plugin-functional@6` тянет уязвимый `deepmerge-ts` (high, dev-only). Заодно обновляются resolver и `globals`. ESLint 10 при этом **не** обновляется (заблокирован, раздел 7).
 
+Важно: `eslint-plugin-functional@10.0.1` **всё ещё** зависит от `deepmerge-ts ^7.1.5` (уязвимый диапазон `<8.0.0`), поэтому одного мажора плагина недостаточно — нужен точечный override до 8.x.
+
 **Задачи:**
 
 1. Обновить dev-зависимости:
@@ -495,7 +498,19 @@ cd frontend-ts && npm run lint && npm run build
    ```bash
    npm ls eslint-import-resolver-typescript eslint-plugin-import
    ```
-6. Финальный аудит:
+6. Добавить override, потому что `eslint-plugin-functional@10` всё ещё использует уязвимый `deepmerge-ts ^7.1.5`:
+   ```json
+   "overrides": {
+     "deepmerge-ts": "^8.0.2",
+     "ws": "^8.23.1"
+   }
+   ```
+   ```bash
+   npm install
+   npm ls deepmerge-ts
+   npm run lint
+   ```
+7. Финальный аудит:
    ```bash
    npm audit
    ```
@@ -504,9 +519,12 @@ cd frontend-ts && npm run lint && npm run build
 
 - `eslint-plugin-functional` 10.0.1, resolver 4.4.6, `globals` 17.15.0, `eslint-plugin-react-hooks` 7.1.1;
 - `eslint` остаётся 9.39.5;
+- `deepmerge-ts` 8.0.2 через override;
 - `npm run lint` проходит без ошибок;
 - `npm audit`: critical = 0, high = 0 (допустимы moderate/low с обоснованием);
 - build проходит.
+
+**Фактический результат (2026-12-09):** обновлены `eslint-plugin-functional@10.0.1`, `eslint-import-resolver-typescript@4.4.6`, `globals@17.15.0`, `eslint-plugin-react-hooks@7.1.1`. Правок в `eslint.config.ts` не потребовалось: правила `functional/*` в v10 сохранились, `globals.browser` доступен. После мажора плагина оставались 2 high из-за `deepmerge-ts@7.1.6`; override `deepmerge-ts ^8.0.2` снял их. `npm audit` во frontend — **0 vulnerabilities**, в корне — **0**. Lint и build проходят.
 
 **Коммит:** `chore(deps): upgrade ESLint tooling`
 
@@ -760,6 +778,12 @@ Vite 8 переходит на Rolldown. Конфиг проекта миним�
 
 **Решение:** `.nvmrc` + `engines` + проверка `node -v` в CI.
 
+### 9.10. Override `deepmerge-ts`
+
+`eslint-plugin-functional@10.0.1` объявляет `deepmerge-ts ^7.1.5`, а исправление (stack exhaustion) вышло только в 8.x. Без override high остаётся в dev-аудите.
+
+**Решение:** точечный override `deepmerge-ts ^8.0.2`; работоспособность проверяется `npm run lint` (ESLint загружает конфиг через плагин). Если появятся ошибки мержа конфига — откатить override и ждать релиза плагина.
+
 ---
 
 ## 10. Остаточные риски после выполнения
@@ -767,6 +791,7 @@ Vite 8 переходит на Rolldown. Конфиг проекта миним�
 | Риск | Вероятность | Влияние | Митигация |
 |---|---|---|---|
 | Override `ws` несовместим с `engine.io-client` | низкая | high (сокеты) | smoke-тест, откат override |
+| Override `deepmerge-ts` 8.x несовместим с `eslint-plugin-functional` | низкая | low (dev) | проверка `npm run lint`, откат override |
 | i18next 26 меняет plural/interpolation | низкая | medium | QA ru/en, точечные правки |
 | Vite 8 ломает сборку ассетов | средняя | medium | проверка build/preview/prod |
 | `eslint-plugin-functional@10` переименовал правила | средняя | low (dev) | правка `eslint.config.ts` |
@@ -783,7 +808,7 @@ Vite 8 переходит на Rolldown. Конфиг проекта миним�
 - [x] Этап 3. Безопасные патчи и minor
 - [x] Этап 4. `i18next 26` + `react-i18next 17`
 - [x] Этап 5. `Vite 8` + `@vitejs/plugin-react 6`
-- [ ] Этап 6. Мажоры lint-инструментов
+- [x] Этап 6. Мажоры lint-инструментов
 - [ ] Этап 7. Финальная проверка и чистая установка
 - [ ] Этап 8 (опционально). Архитектурные улучшения
 
