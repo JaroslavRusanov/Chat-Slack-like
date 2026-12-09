@@ -1,0 +1,894 @@
+# План обновления зависимостей `Chat-Slack-like`
+
+## Метаданные
+
+- **Репозиторий:** `Chat-Slack-like`
+- **Ветка:** `update-2026` (HEAD на момент составления: `820742a`)
+- **Базовая точка:** merge PR #21 (`fix-lint`)
+- **Дата составления:** 2026-12-09
+- **Статус:** запланирован — этапы 0–7 не выполнены
+- **Роль:** architect (план фиксирует решения и порядок, а не только список версий)
+
+---
+
+## 1. Цель и границы
+
+### Цель
+
+Привести зависимости проекта в актуальное и безопасное состояние так, чтобы:
+
+- runtime соответствовал требованиям серверного пакета и не был EOL;
+- в `npm audit` не оставалось critical/high ни в корне, ни во `frontend-ts`;
+- обновления мажоров выполнялись контролируемо, по одному этапу;
+- после каждого этапа проект собирался, проходил lint и запускался;
+- обновление не меняло поведение приложения.
+
+### Что считается эталоном
+
+Текущее поведение приложения на `820742a`: логин/регистрация, каналы, сообщения, realtime через Socket.IO, локализация ru/en, production-раздача из `frontend-ts/dist`.
+
+### Вне scope
+
+- рефакторинг приложения и изменение UI;
+- переход на npm workspaces (вынесен в опциональный этап 8);
+- обновление **ESLint 10** и **TypeScript 7** — заблокировано peer-зависимостями (раздел 7);
+- добавление тестов (Vitest/e2e);
+- правка автогенерируемого `.github/workflows/hexlet-check.yml`;
+- обновление `formik`, `leo-profanity`, `yup`, `classnames`, `bootstrap` за пределы патчей (актуальных мажоров нет).
+
+---
+
+## 2. Правила
+
+1. **Один этап — один коммит (или PR).** Это упрощает review и откат.
+2. **Не использовать `npm audit fix --force`.** В этом репозитории он предлагает деградацию `@hexlet/chat-server` до `1.1.6` и понижение плагинов.
+3. **Не использовать `--legacy-peer-deps`.** Именно так возник рассинхрон `@eslint/js@10` ↔ `eslint@9` (см. `spec/migration.plan.md`, решение 12.2). Если peer-конфликт — значит обновление заблокировано, а не «обойти флагом».
+4. **Корень и `frontend-ts` обновляются раздельно.** У них разные `package.json` и `package-lock.json`.
+5. **Lockfile коммитится вместе с `package.json`.** После каждого этапа оба lockfile должны быть синхронизированы.
+6. **После каждого этапа:** `lint` → `build` → smoke-тест. Без этого этап не считается закрытым.
+7. **Не обновлять заблокированные пакеты** (ESLint 10, TypeScript 7) до снятия блокеров.
+8. **Правки кода допустимы только вынужденные** — если мажор изменил API. Такая правка входит в тот же этап и явно описывается в коммите.
+9. **Runtime фиксируется в двух местах:** `.nvmrc` и `engines` в обоих `package.json`.
+10. **Аудит сравнивается с baseline**, а не «на глаз»: количество critical/high должно уменьшаться, остаток — задокументирован.
+
+---
+
+## 3. Исходное состояние
+
+### 3.1. Платформа
+
+| Параметр | Факт | Проблема |
+|---|---|---|
+| Node.js | `20.20.0` | Node 20 — EOL с апреля 2026 |
+| `.nvmrc` | `20` | фиксирует EOL-версию |
+| npm | `11.12.1` | ок |
+| `engines` в `package.json` | отсутствует | несовпадение runtime не ловится на install |
+| Lockfile version | 3 (оба) | ок |
+
+### 3.2. Манифесты
+
+| Файл | Содержимое | Проблема |
+|---|---|---|
+| `package.json` (корень) | `@hexlet/chat-server ^2.0.4`, `jiti ^2.6.1` | сервер 2.x тянет critical/high; `jiti` не используется |
+| `frontend-ts/package.json` | React 19.2, Vite 7.3, ESLint 9.39, `@eslint/js ^10.0.1`, `@types/node ^26.6.6` | `@eslint/js` не соответствует ESLint; типы Node новее runtime |
+| `npm ci` фронтенда | через `postinstall` в корне (`cd frontend-ts && npm ci`) | два lockfile, хрупкая связка |
+
+### 3.3. Аудит на baseline
+
+| Область | critical | high | moderate | low | Основной источник |
+|---|---:|---:|---:|---:|---|
+| Корень | 3 | 13 | 14 | 0 | `@hexlet/chat-server@2` (fastify 4, lodash, fast-jwt, fastify-cli) |
+| `frontend-ts` | 1 | 20 | 5 | 1 | react-router, vite, socket.io-parser, i18next, eslint-plugin-functional |
+
+Production-only аудит фронтенда: `6 high, 2 moderate`. Из них:
+
+- `react-router-dom` — high, фиксится в пределах `^7` (7.18.7);
+- `vite` — high, фиксится в пределах `^7` (7.3.8);
+- `socket.io-parser` — high, фиксится обновлением `socket.io-client` до 4.8.4;
+- `ws` — high, остаётся даже после обновления `socket.io-client` (нужен override);
+- `lodash` / `lodash-es` — high, приходят из `formik`; обновляются в пределах `^4.17.21` до 4.18.1;
+- `i18next` — moderate, фикс только в 26.x (мажор).
+
+### 3.4. Ключевые отставания
+
+| Пакет | Установлено | Wanted | Latest | Этап |
+|---|---|---|---|---|
+| `@hexlet/chat-server` | 2.0.4 | 2.0.4 | **3.0.0** | 2 |
+| `react-router-dom` | 7.13.0 | **7.18.7** | 7.18.7 | 3 |
+| `vite` | 7.3.1 | **7.3.8** | **8.4.2** | 3 → 5 |
+| `@vitejs/plugin-react` | 5.1.2 | **5.2.0** | **6.3.1** | 3 → 5 |
+| `socket.io-client` | 4.8.3 | **4.8.4** | 4.8.4 | 3 |
+| `@reduxjs/toolkit` | 2.11.2 | **2.16.0** | 2.16.0 | 3 |
+| `react` / `react-dom` | 19.2.3 | **19.3.1** | 19.3.1 | 3 |
+| `react-redux` | 9.2.0 | **9.3.1** | 9.3.1 | 3 |
+| `react-toastify` | 11.0.5 | **11.2.0** | 11.2.0 | 3 |
+| `bootstrap` | 5.3.8 | **5.3.9** | 5.3.9 | 3 |
+| `i18next` | 25.8.0 | 25.10.10 | **26.7.2** | 4 |
+| `react-i18next` | 16.5.3 | 16.6.6 | **17.1.13** | 4 |
+| `eslint` | 9.39.2 | **9.39.5** | 10.16.0 (blocked) | 3 |
+| `@eslint/js` | 10.0.1 | — | 10.16.0 | 3 (downgrade) |
+| `@types/node` | 26.6.6 | 26.6.11 | 26.6.11 | 1 (→ 24.x) |
+| `@typescript-eslint/*` | 8.53.1 | **8.75.0** | 8.75.0 | 3 |
+| `eslint-plugin-functional` | 6.6.3 | 6.6.3 | **10.0.1** | 6 |
+| `eslint-import-resolver-typescript` | 3.10.1 | 3.10.1 | **4.4.6** | 6 |
+| `globals` | 16.5.0 | 16.5.0 | **17.15.0** | 6 |
+| `eslint-plugin-react-hooks` | 7.0.1 | **7.1.1** | 7.1.1 | 3 |
+| `typescript` | 5.9.3 | 5.9.3 | 7.0.2 (blocked) | hold |
+
+---
+
+## 4. Целевая матрица
+
+| Пакет | После плана | Этап |
+|---|---|---|
+| Node.js | 24 LTS | 1 |
+| `@hexlet/chat-server` | 3.0.0 | 2 |
+| `react` / `react-dom` | 19.3.1 | 3 |
+| `react-redux` | 9.3.1 | 3 |
+| `@reduxjs/toolkit` | 2.16.0 | 3 |
+| `react-router-dom` | 7.18.7 | 3 |
+| `react-toastify` | 11.2.0 | 3 |
+| `bootstrap` | 5.3.9 | 3 |
+| `socket.io-client` | 4.8.4 | 3 |
+| `lodash` / `lodash-es` | 4.18.1 (транзитивно через `formik`) | 3 |
+| `ws` | 8.23.1 (override) | 2/3 |
+| `i18next` | 26.7.2 | 4 |
+| `react-i18next` | 17.1.13 | 4 |
+| `vite` | 8.4.2 | 5 |
+| `@vitejs/plugin-react` | 6.3.1 | 5 |
+| `eslint` | 9.39.5 (major 10 — blocked) | 3 |
+| `@eslint/js` | 9.39.5 | 3 |
+| `@typescript-eslint/*` | 8.75.0 | 3 |
+| `eslint-plugin-react-hooks` | 7.1.1 | 3 |
+| `eslint-plugin-functional` | 10.0.1 | 6 |
+| `eslint-import-resolver-typescript` | 4.4.6 | 6 |
+| `globals` | 17.15.0 | 6 |
+| `@types/node` | 24.19.x | 1 |
+| `typescript` | 5.9.3 (7 — blocked) | hold |
+| `jiti` | удалён | 3 |
+
+---
+
+## 5. Этапы
+
+### Этап 0. Baseline и фиксация аудита
+
+**Задачи:**
+
+1. Убедиться, что рабочее дерево чистое, и зафиксировать текущие версии:
+   ```bash
+   git status --short
+   node -v
+   npm -v
+   git rev-parse --short HEAD
+   ```
+2. Сохранить baseline-аудит (команда `npm audit` возвращает код 1 при найденных уязвимостях, поэтому `|| true`):
+   ```bash
+   AUDIT_DIR="$TMPDIR/deps-audit"
+   mkdir -p "$AUDIT_DIR"
+
+   (cd frontend-ts && npm audit --json > "$AUDIT_DIR/frontend.before.json" || true)
+   npm audit --json > "$AUDIT_DIR/root.before.json" || true
+
+   node -e "for (const f of ['root','frontend']) { const j=require(process.argv[1]+'/'+f+'.before.json'); console.log(f, j.metadata.vulnerabilities) }" "$AUDIT_DIR"
+   ```
+3. Сохранить список отставаний:
+   ```bash
+   npm outdated || true
+   (cd frontend-ts && npm outdated) || true
+   ```
+4. Проверить, что baseline зелёный:
+   ```bash
+   cd frontend-ts
+   npm run lint
+   npm run build
+   cd ..
+   ```
+
+**Критерий:** audit сохранён, `lint` и `build` проходят, рабочее дерево чистое (кроме этого плана).
+
+**Коммит:** без изменений кода; при необходимости — только `spec/update.plan.md`.
+
+---
+
+### Этап 1. Node.js 24 LTS и выравнивание типов
+
+Почему: Node 20 EOL; `@hexlet/chat-server@3` требует Node ≥ 22.12; `@types/node@26` не соответствует runtime.
+
+**Файлы:**
+
+- `.nvmrc`
+- `package.json` (корень)
+- `frontend-ts/package.json`
+- `frontend-ts/package-lock.json`
+
+**Задачи:**
+
+1. Установить и активировать Node 24:
+   ```bash
+   nvm install 24
+   nvm use 24
+   node -v    # ожидается v24.x
+   ```
+2. Зафиксировать версию:
+   ```bash
+   echo 24 > .nvmrc
+   ```
+3. Добавить `engines` в **оба** `package.json`:
+   ```json
+   "engines": {
+     "node": ">=24"
+   }
+   ```
+4. Выровнять типы Node по runtime:
+   ```bash
+   cd frontend-ts
+   npm install -D @types/node@^24.19.4
+   ```
+5. Пересобрать `node_modules` под новый runtime (нативные бинарники Vite/Rolldown):
+   ```bash
+   cd ..
+   rm -rf node_modules frontend-ts/node_modules
+   npm ci
+   ```
+   `postinstall` сам выполнит `npm ci` во `frontend-ts`.
+
+**Критерий:**
+
+```bash
+node -v                          # v24.x
+npm ls @hexlet/chat-server --depth=0   # 2.0.4 (пока)
+npm ls @types/node --prefix frontend-ts --depth=0   # 24.19.x
+cd frontend-ts && npm run lint && npm run build
+```
+
+**Коммит:** `chore(deps): require Node 24 and align @types/node`
+
+**Откат:** `git revert <sha>`.
+
+---
+
+### Этап 2. `@hexlet/chat-server 2.0.4 → 3.0.0`
+
+Почему: это главный источник critical/high в корне. Версия 3 использует Fastify 5, убирает lodash и runtime-зависимости вроде `eslint-config-airbnb`, требует Node ≥ 22.12 (уже выполнено на этапе 1).
+
+Совместимость подтверждена README пакета: CLI `start-server` и флаги (`-s`, `-p`, `-a`) не изменились, REST-эндпоинты и Socket.IO-события (`newMessage`, `newChannel`, `renameChannel`, `removeChannel`) те же. Приложение использует только CLI, без импорта Fastify-плагина.
+
+**Задачи:**
+
+1. Обновить пакет в корне:
+   ```bash
+   npm install @hexlet/chat-server@^3.0.0
+   ```
+   Учтите: `postinstall` повторно выполнит `npm ci` во `frontend-ts`.
+2. Проверить версию и CLI:
+   ```bash
+   npm ls @hexlet/chat-server --depth=0
+   npx start-server --version
+   ```
+3. Проверить аудит корня:
+   ```bash
+   npm audit --omit=dev
+   ```
+4. Если остаётся high по `ws` (транзитивно через `engine.io`), добавить точечный override в корневой `package.json`:
+   ```json
+   "overrides": {
+     "ws": "^8.23.1"
+   }
+   ```
+   Затем:
+   ```bash
+   npm install
+   npm ls ws
+   ```
+5. Smoke-тест сервера:
+   ```bash
+   make build
+   make start &
+   curl -s -X POST http://localhost:5001/api/v1/login \
+     -H 'Content-Type: application/json' \
+     -d '{"username":"admin","password":"admin"}'
+   ```
+   Ожидается JSON с `token` и `username`.
+
+**Критерий:**
+
+- `@hexlet/chat-server` — 3.0.0;
+- `npm audit --omit=dev` в корне: critical = 0, high = 0 (если остаётся `ws` — override применён и проверен);
+- вход через `admin/admin` работает;
+- `make build && make start` работают.
+
+**Коммит:** `chore(deps): upgrade @hexlet/chat-server to v3`
+
+**Откат:** `git revert <sha>` (возвращает и `package.json`, и lockfile).
+
+---
+
+### Этап 3. Безопасные патчи и minor во `frontend-ts`
+
+Почему: большая часть high закрывается в текущих мажорах. Мажоры (`i18next`, `vite`) намеренно вынесены в этапы 4–5.
+
+**Задачи:**
+
+1. Обновить всё в пределах существующих диапазонов:
+   ```bash
+   cd frontend-ts
+   npm update
+   ```
+   Ожидаемо обновятся: `react`/`react-dom` 19.3.1, `react-redux` 9.3.1, `@reduxjs/toolkit` 2.16.0, `react-router-dom` 7.18.7, `react-toastify` 11.2.0, `bootstrap` 5.3.9, `socket.io-client` 4.8.4, `vite` 7.3.8, `@vitejs/plugin-react` 5.2.0, `eslint` 9.39.5, `@typescript-eslint/*` 8.75.0, `eslint-plugin-react-hooks` 7.1.1, `@types/react`/`@types/react-dom`, транзитивные `lodash`/`lodash-es` 4.18.1.
+2. Устранить рассинхрон `@eslint/js` (сейчас 10.0.1 при ESLint 9):
+   ```bash
+   npm install -D @eslint/js@9.39.5
+   ```
+3. Зафиксировать TypeScript на 5.9.x (не обновлять до 7):
+   ```bash
+   npm install -D typescript@~5.9.3
+   ```
+4. Добавить override для `ws` (если ещё не добавлен), потому что `engine.io-client` тянет `ws ~8.21`, а исправленная версия — 8.23.1:
+   ```json
+   "overrides": {
+     "ws": "^8.23.1"
+   }
+   ```
+   ```bash
+   npm install
+   npm ls ws lodash lodash-es
+   ```
+5. Удалить неиспользуемый `jiti` в корне:
+   ```bash
+   cd ..
+   npm uninstall jiti
+   ```
+6. Проверить результат:
+   ```bash
+   cd frontend-ts
+   npm run lint
+   npm run build
+   npm audit --omit=dev
+   npm audit || true
+   ```
+
+**Ожидаемый остаток после этапа:**
+
+- `npm audit --omit=dev`: только `i18next` moderate (закрывается на этапе 4);
+- полный `npm audit`: плюс `eslint-plugin-functional` → `deepmerge-ts` high (закрывается на этапе 6);
+- critical = 0 в обеих областях.
+
+**Критерий:**
+
+- версии из целевой матрицы (этап 3) установлены;
+- `@eslint/js` = 9.39.5, `eslint` = 9.39.5;
+- `typescript` = 5.9.3;
+- `npm ls ws` → 8.23.1, `npm ls lodash lodash-es` → 4.18.1;
+- lint и build проходят;
+- новых critical/high относительно ожидаемого остатка нет.
+
+**Коммит:** `chore(deps): apply safe frontend updates`
+
+**Откат:** `git revert <sha>`.
+
+---
+
+### Этап 4. `i18next 25 → 26` + `react-i18next 16 → 17`
+
+Почему: moderate-уязвимость `i18next` (deepExtend DoS) не исправлена в 25.x. `react-i18next@17` требует `i18next >= 26.2`, поэтому обновлять нужно парой.
+
+**Задачи:**
+
+1. Обновить пару:
+   ```bash
+   cd frontend-ts
+   npm install i18next@^26.7.2 react-i18next@^17.1.13
+   ```
+2. Проверить peer-зависимости:
+   ```bash
+   npm ls i18next react-i18next
+   ```
+3. Проверить `src/locales/i18n.ts`: инициализация, `fallbackLng`, `interpolation.escapeValue`.
+4. Ручной smoke:
+   - переключение ru/en;
+   - интерполяция (`{{count}}`, `{{name}}`);
+   - plural-ключи (`_one/_other` для en, `_few/_many` для ru);
+   - отсутствие ошибок в консоли.
+
+**Критерий:**
+
+- `i18next` ≥ 26.7.2, `react-i18next` ≥ 17.1.13;
+- `npm audit --omit=dev` → 0 critical/high/moderate (допустимы low с обоснованием);
+- локализация работает в обе стороны;
+- lint и build проходят.
+
+**Коммит:** `chore(deps): upgrade i18next and react-i18next`
+
+**Откат:** `git revert <sha>`.
+
+---
+
+### Этап 5. `Vite 7 → 8` + `@vitejs/plugin-react 5 → 6`
+
+Почему: major-обновление сборщика. Vite 8 использует Rolldown; `plugin-react@6` требует `vite ^8`. Конфиг проекта простой, поэтому риск умеренный.
+
+**Задачи:**
+
+1. Обновить пару:
+   ```bash
+   cd frontend-ts
+   npm install -D vite@^8.4.2 @vitejs/plugin-react@^6.3.1
+   ```
+2. Проверить, что опциональные peer-зависимости `plugin-react@6` (`oxc-transform-react`, `@rolldown/plugin-babel`, `babel-plugin-react-compiler`) не обязательны и не требуются проекту.
+3. Проверить `vite.config.ts`:
+   - `plugins: [react()]`;
+   - dev-порт 5002;
+   - proxy `/api` → `http://localhost:5001`;
+   - proxy `/socket.io` → `ws://localhost:5001`.
+4. Проверки:
+   ```bash
+   npm run build
+   npm run dev      # проверить http://localhost:5002 и прокси
+   npm run preview
+   ```
+5. Production-проверка из корня:
+   ```bash
+   cd ..
+   make build
+   make start
+   ```
+
+**Критерий:**
+
+- `vite` 8.4.2, `@vitejs/plugin-react` 6.3.1;
+- dev-сервер работает с backend на 5001, включая WebSocket;
+- production build и раздача из `frontend-ts/dist` работают;
+- lint и build проходят.
+
+**Коммит:** `chore(deps): upgrade Vite 8 and plugin-react 6`
+
+**Откат:** `git revert <sha>`.
+
+---
+
+### Этап 6. Мажоры lint-инструментов
+
+Почему: `eslint-plugin-functional@6` тянет уязвимый `deepmerge-ts` (high, dev-only). Заодно обновляются resolver и `globals`. ESLint 10 при этом **не** обновляется (заблокирован, раздел 7).
+
+**Задачи:**
+
+1. Обновить dev-зависимости:
+   ```bash
+   cd frontend-ts
+   npm install -D \
+     eslint-plugin-functional@^10.0.1 \
+     eslint-import-resolver-typescript@^4.4.6 \
+     globals@^17.15.0 \
+     eslint-plugin-react-hooks@^7.1.1
+   ```
+2. Прогнать lint:
+   ```bash
+   npm run lint
+   ```
+3. Если `functional/*` правила переименованы или изменили поведение — поправить `eslint.config.ts`. Правила, которые сейчас отключены (`functional/no-conditional-statements`, `functional/immutable-data` и т.д.), проверить на существование в v10.
+4. Убедиться, что `globals@17` по-прежнему предоставляет `globals.browser`.
+5. Проверить, что resolver v4 работает с `eslint-plugin-import` (а не требует только `import-x`):
+   ```bash
+   npm ls eslint-import-resolver-typescript eslint-plugin-import
+   ```
+6. Финальный аудит:
+   ```bash
+   npm audit
+   ```
+
+**Критерий:**
+
+- `eslint-plugin-functional` 10.0.1, resolver 4.4.6, `globals` 17.15.0, `eslint-plugin-react-hooks` 7.1.1;
+- `eslint` остаётся 9.39.5;
+- `npm run lint` проходит без ошибок;
+- `npm audit`: critical = 0, high = 0 (допустимы moderate/low с обоснованием);
+- build проходит.
+
+**Коммит:** `chore(deps): upgrade ESLint tooling`
+
+**Откат:** `git revert <sha>`.
+
+---
+
+### Этап 7. Финальная проверка и чистая установка
+
+**Команды:**
+
+```bash
+# чистая установка
+rm -rf node_modules frontend-ts/node_modules
+npm ci
+
+# фронтенд
+cd frontend-ts
+npm run lint
+npm run build
+npm audit
+cd ..
+
+# production
+make build
+make start
+```
+
+**Ручной QA:**
+
+- регистрация и логин (`admin/admin` и новый пользователь);
+- сохранение `token`/`userName`;
+- 401 → разлогин и редирект на `/login`;
+- создание, переименование, удаление канала;
+- realtime: `newChannel`, `renameChannel`, `removeChannel`;
+- отправка сообщения и realtime `newMessage`;
+- фильтрация `leo-profanity`;
+- автоскролл к последнему сообщению;
+- маршруты `/`, `/login`, `/signup`, `*` → NotFound;
+- переключение ru/en;
+- production-раздача из `frontend-ts/dist`.
+
+**Проверка версий:**
+
+```bash
+npm ls @hexlet/chat-server --depth=0
+(cd frontend-ts && npm ls react react-dom vite typescript eslint i18next react-i18next --depth=0)
+```
+
+**Критерий:** все пункты QA пройдены, audit без critical/high, оба lockfile закоммичены, рабочее дерево чистое.
+
+**Коммит:** `chore(deps): finalize dependency update`
+
+---
+
+### Этап 8 (опционально). Архитектурные улучшения
+
+Не входит в Definition of Done. Выполнять отдельными PR после этапа 7.
+
+1. **npm workspaces.** Объединить корень и `frontend-ts` в один lockfile:
+   ```json
+   "workspaces": ["frontend-ts"]
+   ```
+   После этого `postinstall` с `cd frontend-ts && npm ci` больше не нужен. Требует проверки скриптов `build`/`start` и путей к `dist`.
+2. **`packageManager`.** Зафиксировать npm:
+   ```json
+   "packageManager": "npm@11.12.1"
+   ```
+3. **Renovate/Dependabot.**
+   - группировать `minor`/`patch` в один PR;
+   - мажоры — отдельными PR;
+   - `lockfile-maintenance` — по расписанию;
+   - авто-мерж патчей после зелёного CI.
+4. **CI-workflow** (новый файл, не трогать `hexlet-check.yml`):
+   - Node 24;
+   - `npm ci`;
+   - `npm run lint`;
+   - `npm run build`;
+   - `npm audit --audit-level=high`.
+
+---
+
+## 6. Проверки после каждого этапа
+
+### Обязательный минимум
+
+```bash
+# корень
+npm ci
+npm audit --omit=dev
+
+# фронтенд
+cd frontend-ts
+npm run lint
+npm run build
+npm audit --omit=dev
+```
+
+### Полная проверка
+
+```bash
+cd frontend-ts
+npm run lint
+npm run build
+npm audit
+
+cd ..
+make build
+make start
+```
+
+### Проверка версий
+
+```bash
+npm ls @hexlet/chat-server --depth=0
+npm ls @types/node --prefix frontend-ts --depth=0
+
+cd frontend-ts
+npm ls react react-dom react-router-dom react-redux @reduxjs/toolkit \
+  vite @vitejs/plugin-react typescript eslint @eslint/js \
+  i18next react-i18next socket.io-client --depth=0
+```
+
+---
+
+## 7. Заблокированные обновления
+
+### 7.1. ESLint 10
+
+**Не обновлять.** Peer-зависимости не поддерживают ESLint 10:
+
+| Плагин | Установлено | Peer `eslint` |
+|---|---|---|
+| `eslint-plugin-import` | 2.32.0 | `^2 … ^9` |
+| `eslint-plugin-react` | 7.37.5 | `^3 … ^9.7` |
+| `eslint-plugin-jsx-a11y` | 6.10.2 | `^3 … ^9` |
+| `@typescript-eslint/*` | 8.75.0 | `^8.57 \|\| ^9 \|\| ^10` |
+| `eslint-plugin-react-hooks` | 7.1.1 | до `^10` |
+| `eslint-plugin-functional` | 10.0.1 | `^9 \|\| ^10` |
+
+**Решение:** зафиксировать `eslint@9.39.5` и `@eslint/js@9.39.5`. Пересмотреть, когда `eslint-plugin-import`, `eslint-plugin-react` и `eslint-plugin-jsx-a11y` заявят поддержку ESLint 10. Опциональный путь — перейти на `eslint-plugin-import-x@4.19+`, но `react`/`jsx-a11y` всё равно блокируют.
+
+**Команда для перепроверки:**
+
+```bash
+npm view eslint-plugin-import peerDependencies
+npm view eslint-plugin-react peerDependencies
+npm view eslint-plugin-jsx-a11y peerDependencies
+npm view eslint-plugin-react-hooks peerDependencies
+```
+
+### 7.2. TypeScript 7
+
+**Не обновлять.** `@typescript-eslint@8.75.0` (последняя) требует:
+
+```text
+typescript: >=4.8.4 <6.1.0
+```
+
+TypeScript 7.0.2 несовместим с текущим lint-стеком. Обновление возможно только после выхода `@typescript-eslint`, поддерживающего TS 7.
+
+**Опция:** TypeScript 6.0.3 формально попадает в peer-диапазон (`<6.1.0`) и может быть обновлён отдельным PR после этапа 7. Это переходный мажор с удалением deprecated-опций, поэтому делать его в рамках текущего плана не рекомендуется.
+
+**Команда для перепроверки:**
+
+```bash
+npm view @typescript-eslint/parser peerDependencies
+npm view typescript version
+```
+
+### 7.3. `formik`
+
+`formik` 2.4.9 — последняя версия; high по `lodash`/`lodash-es` закрывается обновлением транзитивных зависимостей до 4.18.1 (этап 3). Если `formik` обновится до новой major — рассматривать отдельно.
+
+---
+
+## 8. Definition of Done
+
+- [ ] `.nvmrc` = `24`, `engines.node` добавлен в оба `package.json`.
+- [ ] `@hexlet/chat-server` = 3.0.0.
+- [ ] `jiti` удалён из корня.
+- [ ] `react-router-dom` ≥ 7.18.7, `vite` ≥ 7.3.8, `socket.io-client` ≥ 4.8.4.
+- [ ] `ws` = 8.23.1 через override, `lodash`/`lodash-es` = 4.18.1.
+- [ ] `i18next` ≥ 26.7.2, `react-i18next` ≥ 17.1.13.
+- [ ] `vite` = 8.4.2, `@vitejs/plugin-react` = 6.3.1.
+- [ ] `eslint` = 9.39.5, `@eslint/js` = 9.39.5, `typescript` = 5.9.3.
+- [ ] `eslint-plugin-functional` = 10.0.1, resolver = 4.4.6, `globals` = 17.15.0.
+- [ ] `npm audit` (корень и frontend): critical = 0, high = 0.
+- [ ] `npm ci` с нуля проходит в корне и во `frontend-ts`.
+- [ ] `npm run lint` и `npm run build` проходят.
+- [ ] `make build` и `make start` работают.
+- [ ] Ручной QA из этапа 7 пройден.
+- [ ] Оба `package-lock.json` обновлены и закоммичены.
+- [ ] ESLint 10 и TypeScript 7 **не** обновлены (осознанно).
+
+---
+
+## 9. Риски и решения
+
+### 9.1. `@hexlet/chat-server@3` и совместимость API
+
+README v3 явно фиксирует: REST-эндпоинты и имена Socket.IO-событий не изменились, CLI-флаги те же. Приложение не импортирует Fastify-плагин, поэтому переход затрагивает только версию пакета.
+
+**Решение:** обновлять на этапе 2, сразу после Node 24, и проверять реальным логином + каналом + сообщением.
+
+### 9.2. `npm update` может обновить больше, чем ожидается
+
+`npm update` обновляет все пакеты в пределах semver, включая транзитивные.
+
+**Решение:** после `npm update` просмотреть `git diff` по `package-lock.json` и `npm ls` ключевых пакетов. Если обновился неожиданный пакет — оценить отдельно, при необходимости зафиксировать версию.
+
+### 9.3. Override `ws`
+
+`ws@8.23.1` выходит за диапазон `~8.21.0` у `engine.io-client`, поэтому нужен override. API `ws` в пределах 8.x стабилен, но это всё же форс.
+
+**Решение:** применять только после проверки `npm ls ws`; обязательный smoke-тест WebSocket (каналы и сообщения в реальном времени). Если override ломает сокеты — убрать его и задокументировать остаточный риск до обновления `engine.io-client`.
+
+### 9.4. i18next 26 — мажор
+
+Возможны изменения в опциях инициализации и обработке plurals.
+
+**Решение:** обновлять парой с `react-i18next`, проверять `src/locales/i18n.ts`, ru/en и интерполяцию.
+
+### 9.5. Vite 8 / Rolldown
+
+Vite 8 переходит на Rolldown. Конфиг проекта минимальный, но возможны отличия в обработке ассетов и плагинов.
+
+**Решение:** обновлять после безопасных патчей; проверять dev, build, preview и production-раздачу.
+
+### 9.6. Два lockfile и `postinstall`
+
+Корневой `npm install` запускает `npm ci` во `frontend-ts`. Это работает, но создаёт связанность.
+
+**Решение:** на этапах 1–7 сохранить текущую схему и обновлять оба lockfile. Переход на workspaces — отдельная задача (этап 8).
+
+### 9.7. `npm audit fix --force`
+
+Может откатить `@hexlet/chat-server` и плагины.
+
+**Решение:** запрещён правилами; обновления только вручную по этапам.
+
+### 9.8. Аудит зависит от времени
+
+Новые advisory могут появиться между этапами.
+
+**Решение:** критерий — отсутствие critical/high на момент выполнения этапа, а не фиксированные числа из этого плана; остаток фиксируется в PR.
+
+### 9.9. `@types/node` и runtime
+
+Типы Node 24 должны соответствовать runtime Node 24. Если runtime останется 20 (например, на CI), типы будут описывать недоступные API.
+
+**Решение:** `.nvmrc` + `engines` + проверка `node -v` в CI.
+
+---
+
+## 10. Остаточные риски после выполнения
+
+| Риск | Вероятность | Влияние | Митигация |
+|---|---|---|---|
+| Override `ws` несовместим с `engine.io-client` | низкая | high (сокеты) | smoke-тест, откат override |
+| i18next 26 меняет plural/interpolation | низкая | medium | QA ru/en, точечные правки |
+| Vite 8 ломает сборку ассетов | средняя | medium | проверка build/preview/prod |
+| `eslint-plugin-functional@10` переименовал правила | средняя | low (dev) | правка `eslint.config.ts` |
+| ESLint 10 / TS 7 остаются недоступными | высокая | low | зафиксировано в разделе 7, пересматривать раз в квартал |
+| Новые advisory после обновления | средняя | medium | Renovate/CI audit (этап 8) |
+
+---
+
+## 11. Чек-лист прогресса
+
+- [ ] Этап 0. Baseline и фиксация аудита
+- [ ] Этап 1. Node.js 24 LTS и выравнивание типов
+- [ ] Этап 2. `@hexlet/chat-server 3.0.0`
+- [ ] Этап 3. Безопасные патчи и minor
+- [ ] Этап 4. `i18next 26` + `react-i18next 17`
+- [ ] Этап 5. `Vite 8` + `@vitejs/plugin-react 6`
+- [ ] Этап 6. Мажоры lint-инструментов
+- [ ] Этап 7. Финальная проверка и чистая установка
+- [ ] Этап 8 (опционально). Архитектурные улучшения
+
+---
+
+## 12. Решения (ADR)
+
+### 12.1. Node.js 24 LTS
+
+- Node 20 — EOL, обновления безопасности не выходят.
+- Node 22 — maintenance LTS; Node 24 — актуальный LTS.
+- `@hexlet/chat-server@3` требует ≥ 22.12, поэтому 24 покрывает требование с запасом.
+- Node 26 также допустим, но 24 консервативнее для экосистемы.
+
+**Решение:** Node 24 LTS, фиксация в `.nvmrc` и `engines`.
+
+### 12.2. `@hexlet/chat-server` 3.0.0
+
+- Закрывает основную массу critical/high.
+- CLI и API совместимы, приложение не импортирует Fastify-плагин.
+- Единственное требование — Node ≥ 22.12, выполнено этапом 1.
+
+**Решение:** обновлять сразу, не откладывать до конца.
+
+### 12.3. ESLint остаётся на 9
+
+- ESLint 10 несовместим с `eslint-plugin-import`, `eslint-plugin-react`, `eslint-plugin-jsx-a11y`.
+- `@eslint/js` приводится к 9.39.5 — устраняется текущий рассинхрон.
+
+**Решение:** hold major, пересматривать при обновлении плагинов.
+
+### 12.4. TypeScript остаётся на 5.9
+
+- `@typescript-eslint@8.75` не поддерживает TS 7.
+- TS 6.0.3 формально совместим, но это переходный мажор; выносится в отдельный PR после этапа 7.
+
+**Решение:** hold, не смешивать с обновлением зависимостей.
+
+### 12.5. `i18next` и `react-i18next` — только парой
+
+- `react-i18next@17` требует `i18next >= 26.2`.
+- В 25.x фикса уязвимости нет.
+
+**Решение:** обновлять на этапе 4 одновременно.
+
+### 12.6. `Vite 8` и `@vitejs/plugin-react 6` — только парой
+
+- `plugin-react@6` требует `vite ^8`.
+- Vite 8 использует Rolldown.
+
+**Решение:** обновлять на этапе 5 после безопасных патчей.
+
+### 12.7. Override `ws`
+
+- `engine.io-client` фиксирует `ws ~8.21`, исправление — 8.23.1.
+- Без override high остаётся в prod-аудите.
+
+**Решение:** точечный override с обязательным smoke-тестом сокетов.
+
+### 12.8. Без `--legacy-peer-deps`
+
+- Текущий рассинхрон `@eslint/js@10` ↔ `eslint@9` возник именно из-за этого флага.
+- Peer-конфликт означает блокер, а не повод обойти проверку.
+
+**Решение:** только штатные peer-совместимые версии.
+
+### 12.9. Workspaces — отдельная задача
+
+- Два lockfile и `postinstall` создают хрупкость, но переход на workspaces затрагивает скрипты и структуру проекта.
+- Смешивать это с обновлением версий рискованно.
+
+**Решение:** этап 8, отдельный PR.
+
+---
+
+## 13. Снимок репозитория (на момент составления плана)
+
+```text
+branch: update-2026
+HEAD:   820742a Merge pull request #21 from JaroslavRusanov/fix-lint
+
+node:   v20.20.0
+npm:    11.12.1
+nvmrc:  20
+```
+
+Ключевые версии:
+
+```text
+@hexlet/chat-server          2.0.4
+jiti                         2.6.1
+react / react-dom            19.2.3
+react-redux                  9.2.0
+@reduxjs/toolkit             2.11.2
+react-router-dom             7.13.0
+i18next                      25.8.0
+react-i18next                16.5.3
+socket.io-client             4.8.3
+vite                         7.3.1
+@vitejs/plugin-react         5.1.2
+typescript                   5.9.3
+eslint                       9.39.2
+@eslint/js                   10.0.1
+@types/node                  26.6.6
+@typescript-eslint/parser    8.53.1
+eslint-plugin-functional     6.6.3
+eslint-import-resolver-typescript 3.10.1
+globals                      16.5.0
+```
+
+Аудит:
+
+```text
+root:     critical 3, high 13, moderate 14
+frontend: critical 1, high 20, moderate 5, low 1
+frontend (--omit=dev): high 6, moderate 2
+```
+
+Проверка актуальности перед стартом:
+
+```bash
+git status --short
+git log --oneline -1
+node -v
+npm outdated || true
+(cd frontend-ts && npm outdated) || true
+npm audit --json || true
+(cd frontend-ts && npm audit --json) || true
+```
+
+Если baseline отличается от раздела 13 — сначала обновить этот раздел, затем начинать этап 1.
