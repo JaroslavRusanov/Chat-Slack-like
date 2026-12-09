@@ -462,6 +462,8 @@ cd frontend-ts && npm run lint && npm run build
 - production build и раздача из `frontend-ts/dist` работают;
 - lint и build проходят.
 
+**Фактический результат (2026-12-09):** `vite@8.4.2`, `@vitejs/plugin-react@6.3.1`; правок в `vite.config.ts` не потребовалось. Build: 574 модуля, `dist/index.html` + `index-CUNR4kDb.js` (749.67 kB) + `index-CoLeeNf-.css` (288.10 kB). Dev-сервер проверен на свободном порту 5102 (порт 5002 занят локальным dev-сервером пользователя): `/` → 200, `/src/main.tsx` трансформируется. Preview на 5103: `/` и JS-ассет → 200. Production: `make build` + `start-server -p 5104 -s ./frontend-ts/dist` → `/` 200, ассет 200, `POST /api/v1/login` → 200. Lint и build проходят.
+
 **Коммит:** `chore(deps): upgrade Vite 8 and plugin-react 6`
 
 **Откат:** `git revert <sha>`.
@@ -780,7 +782,7 @@ Vite 8 переходит на Rolldown. Конфиг проекта миним�
 - [x] Этап 2. `@hexlet/chat-server 3.0.0`
 - [x] Этап 3. Безопасные патчи и minor
 - [x] Этап 4. `i18next 26` + `react-i18next 17`
-- [ ] Этап 5. `Vite 8` + `@vitejs/plugin-react 6`
+- [x] Этап 5. `Vite 8` + `@vitejs/plugin-react 6`
 - [ ] Этап 6. Мажоры lint-инструментов
 - [ ] Этап 7. Финальная проверка и чистая установка
 - [ ] Этап 8 (опционально). Архитектурные улучшения
