@@ -42,7 +42,7 @@ const Remove = ({
         <p className="lead">{t('modal.remove.body')}</p>
         <FormGroup className="d-flex justify-content-end">
           <button type="button" className="me-2 btn btn-secondary" onClick={closeModal}>{t('modal.remove.cancelButton')}</button>
-          <button type="button" className="btn btn-danger" onClick={handleDelete}>{t('modal.remove.removeButton')}</button>
+          <button type="button" className="btn btn-danger" onClick={() => { void handleDelete(); }}>{t('modal.remove.removeButton')}</button>
         </FormGroup>
       </Modal.Body>
     </Modal>

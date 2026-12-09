@@ -44,7 +44,7 @@ const Signup = () => {
       localStorage.setItem('userName', data.username);
       dispatch(setToken(data.token));
       logIn();
-      navigate('/');
+      void navigate('/');
     } catch (err: unknown) {
       toast.error(t('toastify.error.authErr'));
       throw err;
