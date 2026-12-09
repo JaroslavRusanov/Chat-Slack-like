@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -28,15 +31,15 @@
     "yup": "^1.7.1"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
+    "@eslint/js": "^9.39.5",
     "@types/eslint-plugin-jsx-a11y": "^6.10.1",
-    "@types/node": "^26.6.6",
+    "@types/node": "^24.19.4",
     "@types/react": "^19.2.9",
     "@types/react-dom": "^19.2.3",
     "@typescript-eslint/eslint-plugin": "^8.53.1",
     "@typescript-eslint/parser": "^8.53.1",
     "@vitejs/plugin-react": "^5.1.1",
-    "eslint": "^9.39.2",
+    "eslint": "^9.39.5",
     "eslint-import-resolver-typescript": "^3.5.0",
     "eslint-plugin-functional": "^6.0.0",
     "eslint-plugin-import": "^2.30.0",

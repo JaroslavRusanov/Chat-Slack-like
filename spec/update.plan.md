@@ -105,8 +105,8 @@ Production-only аудит фронтенда: `6 high, 2 moderate`. Из них
 | `bootstrap` | 5.3.8 | **5.3.9** | 5.3.9 | 3 |
 | `i18next` | 25.8.0 | 25.10.10 | **26.7.2** | 4 |
 | `react-i18next` | 16.5.3 | 16.6.6 | **17.1.13** | 4 |
-| `eslint` | 9.39.2 | **9.39.5** | 10.16.0 (blocked) | 3 |
-| `@eslint/js` | 10.0.1 | — | 10.16.0 | 3 (downgrade) |
+| `eslint` | 9.39.2 | **9.39.5** | 10.16.0 (blocked) | 1 (предусловие) |
+| `@eslint/js` | 10.0.1 | — | 10.16.0 | 1 (предусловие) |
 | `@types/node` | 26.6.6 | 26.6.11 | 26.6.11 | 1 (→ 24.x) |
 | `@typescript-eslint/*` | 8.53.1 | **8.75.0** | 8.75.0 | 3 |
 | `eslint-plugin-functional` | 6.6.3 | 6.6.3 | **10.0.1** | 6 |
@@ -136,8 +136,8 @@ Production-only аудит фронтенда: `6 high, 2 moderate`. Из них
 | `react-i18next` | 17.1.13 | 4 |
 | `vite` | 8.4.2 | 5 |
 | `@vitejs/plugin-react` | 6.3.1 | 5 |
-| `eslint` | 9.39.5 (major 10 — blocked) | 3 |
-| `@eslint/js` | 9.39.5 | 3 |
+| `eslint` | 9.39.5 (major 10 — blocked) | 1 (предусловие) |
+| `@eslint/js` | 9.39.5 | 1 (предусловие) |
 | `@typescript-eslint/*` | 8.75.0 | 3 |
 | `eslint-plugin-react-hooks` | 7.1.1 | 3 |
 | `eslint-plugin-functional` | 10.0.1 | 6 |
@@ -220,12 +220,18 @@ Production-only аудит фронтенда: `6 high, 2 moderate`. Из них
      "node": ">=24"
    }
    ```
-4. Выровнять типы Node по runtime:
+4. **Вынужденное предусловие.** Любой `npm install` во `frontend-ts` блокируется существующим peer-конфликтом `@eslint/js@10.0.1` ↔ `eslint@9.39.2` (`ERESOLVE`). Правила запрещают `--legacy-peer-deps`, поэтому выравнивание ESLint выполняется здесь, а не на этапе 3:
+   ```bash
+   cd frontend-ts
+   npm install -D eslint@9.39.5 @eslint/js@9.39.5
+   ```
+   Это то же изменение, которое планировалось на этапе 3; этап 3 теперь только проверяет результат.
+5. Выровнять типы Node по runtime:
    ```bash
    cd frontend-ts
    npm install -D @types/node@^24.19.4
    ```
-5. Пересобрать `node_modules` под новый runtime (нативные бинарники Vite/Rolldown):
+6. Пересобрать `node_modules` под новый runtime (нативные бинарники Vite/Rolldown):
    ```bash
    cd ..
    rm -rf node_modules frontend-ts/node_modules
@@ -239,8 +245,11 @@ Production-only аудит фронтенда: `6 high, 2 moderate`. Из них
 node -v                          # v24.x
 npm ls @hexlet/chat-server --depth=0   # 2.0.4 (пока)
 npm ls @types/node --prefix frontend-ts --depth=0   # 24.19.x
+cd frontend-ts && npm ls eslint @eslint/js --depth=0   # 9.39.5 / 9.39.5
 cd frontend-ts && npm run lint && npm run build
 ```
+
+Примечание: на этом этапе `npm ci` ещё может выводить `EBADENGINE` для `fast-jwt@3.3.3` (требует Node `<22`). Это ожидаемо и снимается на этапе 2 вместе с `@hexlet/chat-server@3`.
 
 **Коммит:** `chore(deps): require Node 24 and align @types/node`
 
@@ -316,10 +325,11 @@ cd frontend-ts && npm run lint && npm run build
    npm update
    ```
    Ожидаемо обновятся: `react`/`react-dom` 19.3.1, `react-redux` 9.3.1, `@reduxjs/toolkit` 2.16.0, `react-router-dom` 7.18.7, `react-toastify` 11.2.0, `bootstrap` 5.3.9, `socket.io-client` 4.8.4, `vite` 7.3.8, `@vitejs/plugin-react` 5.2.0, `eslint` 9.39.5, `@typescript-eslint/*` 8.75.0, `eslint-plugin-react-hooks` 7.1.1, `@types/react`/`@types/react-dom`, транзитивные `lodash`/`lodash-es` 4.18.1.
-2. Устранить рассинхрон `@eslint/js` (сейчас 10.0.1 при ESLint 9):
+2. **Проверить** выравнивание `@eslint/js` (уже выполнено на этапе 1 как вынужденное предусловие):
    ```bash
-   npm install -D @eslint/js@9.39.5
+   npm ls eslint @eslint/js --depth=0   # оба 9.39.5
    ```
+   Если по какой-то причине значения разошлись — вернуть `npm install -D eslint@9.39.5 @eslint/js@9.39.5`.
 3. Зафиксировать TypeScript на 5.9.x (не обновлять до 7):
    ```bash
    npm install -D typescript@~5.9.3
@@ -755,7 +765,7 @@ Vite 8 переходит на Rolldown. Конфиг проекта миним�
 ## 11. Чек-лист прогресса
 
 - [ ] Этап 0. Baseline и фиксация аудита
-- [ ] Этап 1. Node.js 24 LTS и выравнивание типов
+- [x] Этап 1. Node.js 24 LTS и выравнивание типов
 - [ ] Этап 2. `@hexlet/chat-server 3.0.0`
 - [ ] Этап 3. Безопасные патчи и minor
 - [ ] Этап 4. `i18next 26` + `react-i18next 17`
@@ -791,6 +801,8 @@ Vite 8 переходит на Rolldown. Конфиг проекта миним�
 - `@eslint/js` приводится к 9.39.5 — устраняется текущий рассинхрон.
 
 **Решение:** hold major, пересматривать при обновлении плагинов.
+
+**Выполнено досрочно на этапе 1:** `@eslint/js@10.0.1` делал невозможным любой `npm install` во `frontend-ts` (`ERESOLVE`). Поэтому `eslint` и `@eslint/js` выровнены на 9.39.5 сразу, без `--legacy-peer-deps`.
 
 ### 12.4. TypeScript остаётся на 5.9
 
