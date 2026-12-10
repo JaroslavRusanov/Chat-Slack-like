@@ -7,7 +7,7 @@
 - **Ветка реализации:** `dev-tests-2026` (от `main` `8ad8e70`)
 - **Базовая точка:** актуальный `main` после merge PR #36
 - **Дата составления:** 2026-12-10
-- **Статус:** этапы 0–1 выполнены 2026-12-10
+- **Статус:** этапы 0–2 выполнены 2026-12-10
 - **Роль:** architect
 
 ---
@@ -711,3 +711,12 @@ npm run build
 - Этап 1: установлены `@playwright/test@1.65.2`, `typescript@7.0.2`, `@types/node@26.6.12`; Chromium установлен через `npx playwright install chromium`.
 - Добавлены `playwright.config.ts`, `e2e/tests/00-smoke.spec.ts`, скрипты `test:e2e*` и записи в `.gitignore`.
 - Проверка: `npm run test:e2e` — 1 passed; `npm run lint` — успешно.
+
+### 2026-12-10 — этап 2
+
+- Добавлены `e2e/helpers/data.ts`, `e2e/helpers/api.ts`, `e2e/helpers/selects.ts`, `e2e/helpers/texts.ts`, `e2e/fixtures/test.ts`.
+- Фикстуры `user`, `secondUser`, `authenticatedPage`, `secondPage` создают уникального пользователя через API и авторизуют контекст через `localStorage` без UI-логина.
+- API-хелперы покрывают регистрацию, логин, создание/удаление канала и отправку сообщения; ошибки API выбрасываются с HTTP-статусом и телом ответа.
+- Локаторы вынесены в `selects.ts`, тексты берутся из `frontend-ts/src/locales` через `texts.ts`.
+- Проверка harness временным тестом: `authenticatedPage` открывает чат, `secondPage` работает в отдельном контексте, канал, созданный через API, виден после reload — 2 passed (временный тест удалён после проверки).
+- `npm run test:e2e` — 1 passed (smoke); ad-hoc `tsc --noEmit` для конфига, фикстур и хелперов — успешно.
