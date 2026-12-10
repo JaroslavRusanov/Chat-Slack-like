@@ -91,5 +91,8 @@ export default {
       },
     },
     authButton: 'Logout',
+    languageSwitcher: {
+      label: 'Interface language',
+    },
   },
 };
