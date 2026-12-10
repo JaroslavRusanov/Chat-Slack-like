@@ -10,7 +10,7 @@
     "lint": "npm run lint --prefix frontend-ts",
     "postinstall": "cd frontend-ts && npm ci"
   },
-  "packageManager": "npm@11.21.3",
+  "packageManager": "npm@12.2.3",
   "author": "Iaroslav Rusanov sco.nuff@gmail.com",
   "license": "ISC",
   "engines": {
