@@ -1045,7 +1045,7 @@ docs: update frontend-ts README
 
 - `README.md` — добавлена строка «AI assisted»;
 - `frontend-ts/package.json` — удалена зависимость `socket.io` (см. 12.3);
-- `spec/migration.plan.md` — этот файл (до коммита пользователем).
+- `spec/resolved/migration.plan.md` — этот файл (до коммита пользователем).
 
 Эти изменения **не входят в prep-коммит `ea549f4`** и должны быть закоммичены отдельно (README — отдельно или вместе с другими doc-правками, package.json — отдельно по логике «по одной теме на коммит»).
 
