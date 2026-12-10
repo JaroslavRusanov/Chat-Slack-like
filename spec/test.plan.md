@@ -3,12 +3,12 @@
 ## Метаданные
 
 - **Репозиторий:** `Chat-Slack-like`
-- **Ветка:** `test-baseline` (HEAD на момент составления: `5300079`)
-- **Базовая точка:** актуальный `main` после merge PR #35
+- **Ветка плана:** `test-baseline` (HEAD на момент составления: `5300079`, merge PR #36)
+- **Ветка реализации:** `dev-tests-2026` (от `main` `8ad8e70`)
+- **Базовая точка:** актуальный `main` после merge PR #36
 - **Дата составления:** 2026-12-10
-- **Статус:** запланирован
+- **Статус:** этапы 0–1 выполнены 2026-12-10
 - **Роль:** architect
-- **Целевая ветка:** `test-baseline`
 
 ---
 
@@ -697,3 +697,17 @@ npm run build
 3. Согласовать `workers: 1` и последовательный запуск как осознанную плату за in-memory backend.
 4. Решить, нужен ли `typecheck:e2e` отдельным шагом CI или достаточно компиляции Playwright.
 5. Решить судьбу найденных UX-багов: отдельные issue или `test.fixme` с ссылкой.
+
+---
+
+## 13. Журнал выполнения
+
+### 2026-12-10 — этапы 0–1
+
+- Ветка реализации `dev-tests-2026` создана от актуального `main` (`8ad8e70`).
+- Локальная среда: Node.js `26.15.0`, npm `11.21.3` (по `.nvmrc`).
+- Этап 0: `npm ci`, `npm run lint`, `npm run build` — успешно; `npm audit --audit-level=high` — 0 уязвимостей в корне и `frontend-ts`.
+- Smoke backend: `GET /` → `200`, `POST /api/v1/login` (`admin/admin`) → `200`.
+- Этап 1: установлены `@playwright/test@1.65.2`, `typescript@7.0.2`, `@types/node@26.6.12`; Chromium установлен через `npx playwright install chromium`.
+- Добавлены `playwright.config.ts`, `e2e/tests/00-smoke.spec.ts`, скрипты `test:e2e*` и записи в `.gitignore`.
+- Проверка: `npm run test:e2e` — 1 passed; `npm run lint` — успешно.
