@@ -92,5 +92,8 @@ export default {
       },
     },
     authButton: 'Выйти',
+    languageSwitcher: {
+      label: 'Язык интерфейса',
+    },
   },
 };

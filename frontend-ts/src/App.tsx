@@ -16,6 +16,7 @@ import Login from './Pages/Login/Login';
 import NotFound from './Pages/NotFound/NotFound';
 import Chat from './Pages/Chat/Chat';
 import Signup from './Pages/Signup/Signup';
+import LanguageSwitcher from './components/LanguageSwitcher/LanguageSwitcher';
 import './locales/i18n';
 import { addMessage } from './store/Slices/messages';
 import { addChannel, removeChannel, updateChannel } from './store/Slices/channels';
@@ -67,7 +68,10 @@ const App = () => {
             <nav className="shadow-sm navbar navbar-expand-lg navbar-light bg-white">
               <div className="container">
                 <Link className="navbar-brand" to="/">Hexlet Chat</Link>
-                <AuthButton />
+                <div className="d-flex align-items-center gap-2 ms-auto">
+                  <LanguageSwitcher />
+                  <AuthButton />
+                </div>
               </div>
             </nav>
             <Routes>
