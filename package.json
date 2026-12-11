@@ -9,6 +9,7 @@
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:report": "playwright show-report",
+    "typecheck:e2e": "tsc -p tsconfig.e2e.json --noEmit",
     "start": "npx start-server -s ./frontend-ts/dist",
     "build": "npm run build --prefix frontend-ts",
     "lint": "npm run lint --prefix frontend-ts",

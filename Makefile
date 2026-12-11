@@ -1,4 +1,4 @@
-.PHONY: clean backend frontend dev build start
+.PHONY: clean backend frontend dev build start e2e
 
 # Останавливаем процессы на портах 5001 и 5002
 clean:
@@ -30,6 +30,11 @@ build:
 start:
 	@echo "Starting production server on port 5001..."
 	@npx start-server -s ./frontend-ts/dist
+
+# E2E-тесты Playwright
+e2e:
+	@echo "Running Playwright E2E..."
+	@npm run test:e2e
 
 
 
