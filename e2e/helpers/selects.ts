@@ -15,6 +15,22 @@ export const activeChannelButton = (page: Page): Locator =>
 export const channelManageButton = (page: Page, name: string): Locator =>
   channelItem(page, name).getByRole('button', { name: /Управление каналом|Manage channel/ });
 
+export const channelMenuItem = (
+  page: Page,
+  channelName: string,
+  actionName: string,
+): Locator =>
+  channelItem(page, channelName).getByRole('button', {
+    name: actionName,
+    exact: true,
+  });
+
+export const addChannelButton = (page: Page): Locator =>
+  page.getByRole('button', { name: '+' });
+
+export const channelTitle = (page: Page, name: string): Locator =>
+  page.getByText(`# ${name}`, { exact: true });
+
 export const messagesBox = (page: Page): Locator =>
   page.locator('#messages-box');
 
@@ -29,3 +45,6 @@ export const dialog = (page: Page): Locator =>
 
 export const dialogButton = (page: Page, name: string): Locator =>
   dialog(page).getByRole('button', { name });
+
+export const modalInput = (page: Page): Locator =>
+  dialog(page).getByTestId('input-body');
