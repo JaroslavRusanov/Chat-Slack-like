@@ -2,15 +2,16 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import { Modal, FormGroup } from 'react-bootstrap';
 import { useRemoveChannelMutation } from '../../store/api';
-import defaultChannel from '../../utils/defaultChannel';
+import { useAppDispatch } from '../../store/hooks';
+import { removeChannelAndSelectFallback } from '../../store/thunks';
 import type { ModalProps } from './types';
 
 const Remove = ({
   modalType,
   closeModal,
-  activeChannnelClick,
 }: ModalProps) => {
   const [removeChannel] = useRemoveChannelMutation();
+  const dispatch = useAppDispatch();
   const { t } = useTranslation();
 
   if (!modalType.currentChannel) return null;
@@ -20,16 +21,19 @@ const Remove = ({
   const handleDelete = async () => {
     try {
       const delChannel = await removeChannel(currentChannelId);
-      activeChannnelClick(defaultChannel);
-      if (delChannel.error && 'status' in delChannel.error && delChannel.error.status === 401) {
-        toast.error(t('toastify.error.authErr'));
-      } else {
-        toast.success(t('toastify.success.channel.remove'));
+      if (delChannel.error) {
+        if ('status' in delChannel.error && delChannel.error.status === 401) {
+          toast.error(t('toastify.error.authErr'));
+        } else {
+          toast.error(t('toastify.error.connectionErr'));
+        }
+        return;
       }
+      dispatch(removeChannelAndSelectFallback(currentChannelId));
+      toast.success(t('toastify.success.channel.remove'));
       closeModal();
-    } catch (err: unknown) {
+    } catch {
       toast.error(t('toastify.error.connectionErr'));
-      throw err;
     }
   };
 

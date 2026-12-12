@@ -19,10 +19,9 @@ import Signup from './Pages/Signup/Signup';
 import LanguageSwitcher from './components/LanguageSwitcher/LanguageSwitcher';
 import './locales/i18n';
 import { addMessage } from './store/Slices/messages';
-import { addChannel, removeChannel, updateChannel } from './store/Slices/channels';
-import { setActiveChannel } from './store/Slices/activeChannel';
+import { addChannel, updateChannel } from './store/Slices/channels';
+import { removeChannelAndSelectFallback } from './store/thunks';
 import type { Message, Channel, RemovedChannel } from './store/types';
-import defaultChannel from './utils/defaultChannel';
 
 const App = () => {
   const dispatch = useAppDispatch();
@@ -35,8 +34,7 @@ const App = () => {
       dispatch(addChannel(payload));
     });
     socket.on('removeChannel', (payload: RemovedChannel) => {
-      dispatch(removeChannel(payload.id));
-      dispatch(setActiveChannel(defaultChannel));
+      dispatch(removeChannelAndSelectFallback(payload.id));
     });
     socket.on('renameChannel', (payload: Channel) => {
       dispatch(updateChannel({ id: payload.id, changes: { name: payload.name } }));
