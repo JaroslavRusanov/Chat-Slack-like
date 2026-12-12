@@ -39,6 +39,7 @@ test.describe('авторизация', () => {
     await expect(page).toHaveURL(/\/login$/);
     await expect(page.locator('#username')).toHaveClass(/is-invalid/);
     await expect(page.locator('#password')).toHaveClass(/is-invalid/);
+    await expect(page.getByRole('alert')).toHaveText(ru.loginPage.form.error);
     await expect.poll(async () => (await readAuthStorage(page)).token).toBeNull();
   });
 

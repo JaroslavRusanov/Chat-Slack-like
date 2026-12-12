@@ -11,6 +11,9 @@ import type { AuthResponse, UserCredentials } from '../../store/types';
 import logo from '../../assets/login.jpeg';
 import useAuth from '../../auth/hook';
 
+const isUnauthorized = (err: unknown): boolean =>
+  typeof err === 'object' && err !== null && 'status' in err && err.status === 401;
+
 const Login = () => {
   const navigate = useNavigate();
   const [isInvalidAuth, setFailAuth] = useState<boolean>(false);
@@ -35,8 +38,11 @@ const Login = () => {
         void navigate('/');
       } catch (err: unknown) {
         setFailAuth(true);
-        toast.error(t('toastify.error.connectionErr'));
-        throw err;
+        toast.error(
+          isUnauthorized(err)
+            ? t('loginPage.form.error')
+            : t('toastify.error.connectionErr'),
+        );
       }
     },
   });
