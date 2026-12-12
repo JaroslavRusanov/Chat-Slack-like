@@ -8,6 +8,7 @@ import { channelsSelectors, setChannels } from '../../store/Slices/channels';
 import { messagesSelectors, setMessages } from '../../store/Slices/messages';
 import { useGetChannelsQuery, useGetMessagesQuery } from '../../store/api';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import defaultChannel from '../../utils/defaultChannel';
 import type { Channel } from '../../store/types';
 
 import Channels from '../../components/Channels/Channels';
@@ -60,6 +61,18 @@ const Chat = () => {
 
   const channels = useAppSelector(channelsSelectors.selectAll);
   const messages = useAppSelector(messagesSelectors.selectAll);
+
+  // defaultChannel — только начальный fallback. Когда каналы загружены,
+  // синхронизируем активный канал с реальным general из состояния.
+  useEffect(() => {
+    if (channels.length === 0 || activeChannel.id !== defaultChannel.id) return;
+
+    const general = channels.find((channel) => channel.name === 'general');
+
+    if (general && general.id !== activeChannel.id) {
+      dispatch(setActiveChannel(general));
+    }
+  }, [channels, activeChannel, dispatch]);
 
   const [modalType, setModalType] = useState<ModalState>({ type: null, currentChannel: null });
   const [errorValidation, setErrorValidation] = useState<ValidationState>({ isInvalid: false, error: '' });

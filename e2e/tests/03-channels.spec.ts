@@ -79,6 +79,7 @@ test.describe('каналы', () => {
 
     await cancelChannelForm(authenticatedPage);
     await expect(dialog(authenticatedPage)).toBeHidden();
+    await expect(authenticatedPage.getByRole('alert')).toHaveCount(0);
   });
 
   test('CH-04: дубликат имени канала отклоняется', async ({
@@ -98,6 +99,10 @@ test.describe('каналы', () => {
       dialog(page).getByText(ru.modal.validation.notOneOf, { exact: true }),
     ).toBeVisible();
     await expect(channelButton(page, name)).toHaveCount(1);
+
+    await cancelChannelForm(page);
+    await expect(dialog(page)).toBeHidden();
+    await expect(page.getByRole('alert')).toHaveCount(0);
   });
 
   test('CH-05: переименование канала обновляет список и заголовок', async ({
@@ -192,5 +197,28 @@ test.describe('каналы', () => {
     await expect(channelButton(authenticatedPage, existing)).toBeVisible();
     await expect(channelButton(authenticatedPage, renamed)).toHaveCount(0);
     await expect(channelTitle(authenticatedPage, existing)).toBeVisible();
+  });
+
+  test('CH-09: удаление неактивного канала не меняет активный', async ({
+    authenticatedPage,
+    request,
+    user,
+  }) => {
+    const activeName = uniqueChannel('keep');
+    const inactiveName = uniqueChannel('drop');
+    await createChannelViaApi(request, user.token, activeName);
+    await createChannelViaApi(request, user.token, inactiveName);
+    await authenticatedPage.reload();
+
+    await channelButton(authenticatedPage, activeName).click();
+    await expect(channelTitle(authenticatedPage, activeName)).toBeVisible();
+
+    await removeChannelViaUi(authenticatedPage, inactiveName);
+
+    await expect(channelButton(authenticatedPage, inactiveName)).toHaveCount(0);
+    await expect(activeChannelButton(authenticatedPage)).toContainText(
+      activeName,
+    );
+    await expect(channelTitle(authenticatedPage, activeName)).toBeVisible();
   });
 });
