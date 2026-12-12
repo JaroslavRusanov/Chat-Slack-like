@@ -26,7 +26,7 @@
 ### Что уже есть
 
 - `i18next` + `react-i18next` подключены;
-- ресурсы `ru` и `en` лежат в `frontend-ts/src/locales/`;
+- ресурсы `ru` и `en` лежат в `../../frontend-ts/src/locales`;
 - все ключевые тексты уже обёрнуты в `t(...)`;
 - `fallbackLng: 'ru'`;
 - переключателя языка в UI нет: `changeLanguage` в коде не используется.
@@ -66,7 +66,7 @@
 
 ### 3.1. Инициализация i18n
 
-`frontend-ts/src/locales/i18n.ts`:
+`../../frontend-ts/src/locales/i18n.ts`:
 
 ```ts
 void i18next
@@ -88,7 +88,7 @@ void i18next
 
 ### 3.2. Navbar
 
-`frontend-ts/src/App.tsx` содержит:
+`../../frontend-ts/src/App.tsx` содержит:
 
 ```tsx
 <nav className="shadow-sm navbar navbar-expand-lg navbar-light bg-white">
@@ -103,11 +103,11 @@ void i18next
 
 ### 3.3. HTML
 
-`frontend-ts/index.html` содержит `<html class="h-100" lang="en">`. Статический `lang="en"` не совпадает с fallback `ru` и должен синхронизироваться с реальным языком.
+`../../frontend-ts/index.html` содержит `<html class="h-100" lang="en">`. Статический `lang="en"` не совпадает с fallback `ru` и должен синхронизироваться с реальным языком.
 
 ### 3.4. Версии i18n
 
-`frontend-ts/package.json`:
+`../../frontend-ts/package.json`:
 
 ```text
 i18next        ^27.0.0
@@ -133,7 +133,7 @@ react-i18next  ^18.0.0
 
 ### 4.2. Единый источник списка языков
 
-**Решение:** новый модуль `frontend-ts/src/locales/languages.ts` хранит:
+**Решение:** новый модуль `../../frontend-ts/src/locales/languages.ts` хранит:
 
 - `SUPPORTED_LANGUAGES`;
 - тип `Language`;
@@ -203,15 +203,15 @@ react-i18next  ^18.0.0
 
 | Файл | Действие | Назначение |
 |---|---|---|
-| `frontend-ts/src/locales/languages.ts` | создать | Константы языков, тип, нормализация, чтение/запись `localStorage`, выбор начального языка |
-| `frontend-ts/src/locales/i18n.ts` | изменить | `lng`, `supportedLngs`, `fallbackLng`, экспорт `changeLanguage`, синхронизация `<html lang>` |
-| `frontend-ts/src/components/LanguageSwitcher/LanguageSwitcher.tsx` | создать | Dropdown-переключатель на Bootstrap |
-| `frontend-ts/src/App.tsx` | изменить | Подключить переключатель в navbar, выровнять правую группу |
-| `frontend-ts/src/locales/en/en.ts` | изменить | Ключ `languageSwitcher.label` |
-| `frontend-ts/src/locales/ru/ru.ts` | изменить | Ключ `languageSwitcher.label` |
-| `frontend-ts/index.html` | изменить | Статический `lang="ru"` как безопасный default до инициализации i18n |
+| `../../frontend-ts/src/locales/languages.ts` | создать | Константы языков, тип, нормализация, чтение/запись `localStorage`, выбор начального языка |
+| `../../frontend-ts/src/locales/i18n.ts` | изменить | `lng`, `supportedLngs`, `fallbackLng`, экспорт `changeLanguage`, синхронизация `<html lang>` |
+| `../../frontend-ts/src/components/LanguageSwitcher/LanguageSwitcher.tsx` | создать | Dropdown-переключатель на Bootstrap |
+| `../../frontend-ts/src/App.tsx` | изменить | Подключить переключатель в navbar, выровнять правую группу |
+| `../../frontend-ts/src/locales/en/en.ts` | изменить | Ключ `languageSwitcher.label` |
+| `../../frontend-ts/src/locales/ru/ru.ts` | изменить | Ключ `languageSwitcher.label` |
+| `../../frontend-ts/index.html` | изменить | Статический `lang="ru"` как безопасный default до инициализации i18n |
 
-Новые зависимости и изменения `package-lock.json` **не требуются**.
+Новые зависимости и изменения `../../package-lock.json` **не требуются**.
 
 ---
 
@@ -248,9 +248,9 @@ react-i18next  ^18.0.0
 
 **Файлы:**
 
-- `frontend-ts/src/locales/languages.ts` (новый);
-- `frontend-ts/src/locales/i18n.ts`;
-- `frontend-ts/index.html`.
+- `../../frontend-ts/src/locales/languages.ts` (новый);
+- `../../frontend-ts/src/locales/i18n.ts`;
+- `../../frontend-ts/index.html`.
 
 **Задачи:**
 
@@ -370,7 +370,7 @@ react-i18next  ^18.0.0
    - `changeLanguage` не должен падать при ошибке записи в `localStorage`;
    - `debug: true` можно оставить как есть — это не часть feature.
 
-3. В `frontend-ts/index.html` заменить `lang="en"` на `lang="ru"` как безопасный статический default до выполнения JS.
+3. В `../../frontend-ts/index.html` заменить `lang="en"` на `lang="ru"` как безопасный статический default до выполнения JS.
 
 **Критерий:**
 
@@ -388,10 +388,10 @@ react-i18next  ^18.0.0
 
 **Файлы:**
 
-- `frontend-ts/src/components/LanguageSwitcher/LanguageSwitcher.tsx` (новый);
-- `frontend-ts/src/App.tsx`;
-- `frontend-ts/src/locales/en/en.ts`;
-- `frontend-ts/src/locales/ru/ru.ts`.
+- `../../frontend-ts/src/components/LanguageSwitcher/LanguageSwitcher.tsx` (новый);
+- `../../frontend-ts/src/App.tsx`;
+- `../../frontend-ts/src/locales/en/en.ts`;
+- `../../frontend-ts/src/locales/ru/ru.ts`.
 
 **Задачи:**
 
@@ -600,7 +600,7 @@ grep -R "language" frontend-ts/src/locales
 ## 9. Definition of Done
 
 - [x] Ветка `language-changer` содержит только изменения, описанные в плане.
-- [x] `frontend-ts/src/locales/languages.ts` создан; список языков, тип, нормализация и storage-хелперы централизованы.
+- [x] `../../frontend-ts/src/locales/languages.ts` создан; список языков, тип, нормализация и storage-хелперы централизованы.
 - [x] `i18n.ts` инициализируется с `lng`, `supportedLngs` и `fallbackLng`.
 - [x] `changeLanguage` меняет язык и сохраняет выбор в `localStorage.language`.
 - [x] `<html lang>` обновляется при старте и при смене языка.
@@ -675,13 +675,13 @@ cd frontend-ts && npm run lint && npm run build
 
 ### Реализовано
 
-- `frontend-ts/src/locales/languages.ts` — новый модуль со списком языков, типом `Language`, нормализацией кодов, безопасным `localStorage` и выбором начального языка.
-- `frontend-ts/src/locales/i18n.ts` — `lng`, `supportedLngs`, `fallbackLng`, экспорт `changeLanguage`, синхронизация `<html lang>`.
-- `frontend-ts/src/components/LanguageSwitcher/LanguageSwitcher.tsx` — Bootstrap-dropdown с `RU`/`EN` и нативными названиями языков.
-- `frontend-ts/src/App.tsx` — переключатель подключён в navbar и виден на всех маршрутах.
-- `frontend-ts/src/locales/en/en.ts`, `frontend-ts/src/locales/ru/ru.ts` — ключ `languageSwitcher.label`.
-- `frontend-ts/index.html` — статический `lang="ru"` как безопасный default до инициализации.
-- Новые зависимости не добавлялись; `package-lock.json` не изменялся.
+- `../../frontend-ts/src/locales/languages.ts` — новый модуль со списком языков, типом `Language`, нормализацией кодов, безопасным `localStorage` и выбором начального языка.
+- `../../frontend-ts/src/locales/i18n.ts` — `lng`, `supportedLngs`, `fallbackLng`, экспорт `changeLanguage`, синхронизация `<html lang>`.
+- `../../frontend-ts/src/components/LanguageSwitcher/LanguageSwitcher.tsx` — Bootstrap-dropdown с `RU`/`EN` и нативными названиями языков.
+- `../../frontend-ts/src/App.tsx` — переключатель подключён в navbar и виден на всех маршрутах.
+- `../../frontend-ts/src/locales/en/en.ts`, `frontend-ts/src/locales/ru/ru.ts` — ключ `languageSwitcher.label`.
+- `../../frontend-ts/index.html` — статический `lang="ru"` как безопасный default до инициализации.
+- Новые зависимости не добавлялись; `../../package-lock.json` не изменялся.
 
 ### Проверки
 
