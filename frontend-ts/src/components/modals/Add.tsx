@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import filter from '../../utils/profanity';
 import { toast } from 'react-toastify';
 import { useFormik } from 'formik';
-import { object, string } from 'yup';
+import { object, string, ValidationError } from 'yup';
 import { Modal, Form, Button } from 'react-bootstrap';
 import { useAddChannelMutation, useGetChannelsQuery } from '../../store/api';
 import type { ModalProps } from './types';
@@ -52,8 +52,9 @@ const Add = ({
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : String(err);
         setErrorValidation({ isInvalid: true, error: message });
-        toast.error(t('toastify.error.connectionErr'));
-        throw err;
+        if (!(err instanceof ValidationError)) {
+          toast.error(t('toastify.error.connectionErr'));
+        }
       }
     },
   });
